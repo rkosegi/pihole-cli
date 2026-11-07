@@ -1,0 +1,44 @@
+{
+  "$defs": {
+    "config": {
+      "additionalProperties": false,
+      "properties": {
+        "default_profile": {
+          "description": "Name of profile, that is used for connection when no explicit profile name is specified",
+          "type": "string"
+        },
+        "profiles": {
+          "additionalProperties": {
+            "$ref": "#/$defs/profile"
+          },
+          "description": "Map of connection profiles"
+        }
+      }
+    },
+    "profile": {
+      "properties": {
+        "ca": {
+          "description": "Certification authority public key in PEM format",
+          "type": "string"
+        },
+        "token": {
+          "description": "Authentication token",
+          "type": "string"
+        },
+        "url": {
+          "format": "url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "token"
+      ]
+    }
+  },
+  "$id": "https://github.com/rkosegi/pihole-cli/schemas/config",
+  "$ref": "#/$defs/config",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Pi-Hole CLI configuration schema",
+  "type": "object"
+}

@@ -1,0 +1,731 @@
+# Copyright 2026 Richard Kosegi
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+---
+openapi: 3.0.4
+info:
+  title: Pi-hole API (stripped down version)
+  version: "6.0"
+servers:
+  - url: '{url}'
+    variables:
+      url:
+        description: URL or address of your Pi-hole
+        default: https://pi.hole/api
+paths:
+  /auth:
+    get:
+      summary: Check if authentication is required
+      operationId: authGet
+      responses:
+        '200':
+          $ref: '#/components/responses/authSuccess'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+    post:
+      summary: Submit password for login
+      operationId: authAdd
+      security: [ ]
+      requestBody:
+        $ref: '#/components/requestBodies/authRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/authSuccess'
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '429':
+          $ref: '#/components/responses/tooManyRequests'
+    delete:
+      summary: Delete session
+      operationId: authDelete
+      responses:
+        '204':
+          description: Session deleted
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tookFragment'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errorResponse'
+  /auth/sessions:
+    get:
+      summary: List authenticated sessions
+      operationId: authListSessions
+      responses:
+        '200':
+          $ref: '#/components/responses/authSessionListResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+  /auth/session/{id}:
+    delete:
+      summary: Delete session by ID
+      operationId: authDeleteSession
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '204':
+          description: Session deleted
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+        '404':
+          description: Session not found
+  /clients:
+    get:
+      summary: List clients
+      operationId: clientList
+      responses:
+        '200':
+          description: List of clients
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/clientList'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+    post:
+      summary: Add new client
+      operationId: clientAdd
+      requestBody:
+        description: Add client request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/clientAddRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/clientAddResponseBody'
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+  /clients/{name}:
+    parameters:
+      - $ref: '#/components/parameters/name'
+    delete:
+      operationId: clientDelete
+      summary: Delete client by name
+      responses:
+        '204':
+          description: Client deleted
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+        '404':
+          description: Client not found
+    put:
+      operationId: clientReplace
+      summary: Replace client in place
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/clientDetailUpdatable'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/clientList'
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+    get:
+      operationId: clientGetByName
+      summary: Get a client
+      responses:
+        '200':
+          description: List of clients
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/clientList'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+  /groups:
+    get:
+      summary: List all groups
+      operationId: groupList
+      responses:
+        '200':
+          description: List of groups
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/groupList'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+  /groups/{name}:
+    parameters:
+      - $ref: '#/components/parameters/name'
+    delete:
+      operationId: groupDelete
+      summary: Delete group
+      responses:
+        '204':
+          description: Group deleted
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+        '404':
+          $ref: '#/components/responses/errorResponseObject'
+    get:
+      operationId: groupGetByName
+      summary: Get a group by name
+      responses:
+        '200':
+          description: Group detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/groupList'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+  /dns/blocking:
+    get:
+      summary: Get current blocking status
+      operationId: blockingGet
+      responses:
+        '200':
+          description: DNS blocking info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/dnsBlockingInfo'
+    post:
+      summary: Change current blocking status
+      operationId: blockingSet
+      requestBody:
+        $ref: '#/components/requestBodies/dnsBlockingRequestObject'
+      responses:
+        '200':
+          description: DNS blocking info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/dnsBlockingInfo'
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+  /domains:
+    get:
+      summary: List all domains
+      operationId: domainsList
+      responses:
+        '200':
+          $ref: '#/components/responses/domainListResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+  /domains/{type}/{kind}:
+    parameters:
+      - $ref: '#/components/parameters/type'
+      - $ref: '#/components/parameters/kind'
+    post:
+      summary: Create domain
+      operationId: domainCreate
+      requestBody:
+        $ref: '#/components/requestBodies/domainAddRequestBody'
+      responses:
+        '201':
+          $ref: '#/components/responses/domainListResponseObject'
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+
+  /domains/{type}/{kind}/{name}:
+    parameters:
+      - $ref: '#/components/parameters/type'
+      - $ref: '#/components/parameters/kind'
+      - $ref: '#/components/parameters/name'
+    get:
+      summary: Get domain
+      operationId: domainGet
+      responses:
+        '200':
+          $ref: '#/components/responses/domainListResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+    delete:
+      summary: Delete domain
+      operationId: domainDelete
+      responses:
+        '204':
+          description: Domain deleted
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+        '404':
+          $ref: '#/components/responses/errorResponseObject'
+    put:
+      summary: Replace domain
+      operationId: domainReplace
+      requestBody:
+        $ref: '#/components/requestBodies/domainReplaceRequestBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/domainListResponseObject'
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
+  /info/version:
+    get:
+      summary: Get version of individual Pi-hole components
+      operationId: infoGetVersion
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    $ref: '#/components/schemas/versionInfo'
+components:
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      description: Entity ID
+      schema:
+        type: integer
+    name:
+      name: name
+      in: path
+      required: true
+      description: Entity name
+      schema:
+        type: string
+    type:
+      name: type
+      in: path
+      required: true
+      description: Domain type
+      schema:
+        type: string
+        enum:
+          - allow
+          - deny
+    kind:
+      name: kind
+      in: path
+      required: true
+      description: Domain kind
+      schema:
+        type: string
+        enum:
+          - exact
+          - regex
+  requestBodies:
+    authRequest:
+      description: Auth request payload
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/passwordRequest'
+    dnsBlockingRequestObject:
+      description: DNS blocking request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/dnsBlockingRequest'
+    domainAddRequestBody:
+      description: Domain add request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/domainDetail'
+    domainReplaceRequestBody:
+      description: Domain update request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/domainDetailUpdatable'
+  responses:
+    authSessionListResponseObject:
+      description: List of authenticated sessions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/authSessionList'
+    domainListResponseObject:
+      description: List of domains
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/domainList'
+              - $ref: '#/components/schemas/processedResult'
+    authSuccess:
+      description: Auth OK
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/sessionResponse'
+    unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/sessionResponse'
+              - $ref: '#/components/schemas/errorDetail'
+    errorResponseObject:
+      description: General error response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errorResponse'
+    tooManyRequests:
+      description: Too many requests
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errorResponse'
+    clientAddResponseBody:
+      description: Adding client to response object
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/clientAddResponse'
+  schemas:
+    componentVersionInfo:
+      properties:
+        local:
+          type: object
+          properties:
+            branch:
+              type: string
+            hash:
+              type: string
+            version:
+              type: string
+            date:
+              type: string
+    versionInfo:
+      type: object
+      properties:
+        core:
+          $ref: '#/components/schemas/componentVersionInfo'
+        web:
+          $ref: '#/components/schemas/componentVersionInfo'
+        ftl:
+          $ref: '#/components/schemas/componentVersionInfo'
+    dnsBlockingRequest:
+      type: object
+      properties:
+        blocking:
+          type: boolean
+        timer:
+          type: number
+      required:
+        - blocking
+    dnsBlockingInfo:
+      type: object
+      allOf:
+        - properties:
+            blocking:
+              type: string
+              enum:
+                - enabled
+                - disabled
+            timer:
+              type: integer
+        - $ref: '#/components/schemas/tookFragment'
+    groupList:
+      type: object
+      allOf:
+        - properties:
+            groups:
+              type: array
+              items:
+                $ref: '#/components/schemas/groupDetail'
+        - $ref: '#/components/schemas/tookFragment'
+    groupDetail:
+      type: object
+      properties:
+        date_added:
+          type: integer
+        date_modified:
+          type: integer
+        enabled:
+          type: boolean
+        name:
+          type: string
+        comment:
+          type: string
+        id:
+          type: integer
+    processedResult:
+      type: object
+      properties:
+        success:
+          type: array
+          items:
+            $ref: '#/components/schemas/itemFragment'
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/errorItemInfo'
+    clientAddRequest:
+      type: object
+      properties:
+        client:
+          type: string
+        comment:
+          type: string
+        groups:
+          type: array
+          items:
+            type: integer
+      required:
+        - client
+    clientAddResponse:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/clientList'
+        - properties:
+            processed:
+              $ref: '#/components/schemas/processedResult'
+    clientList:
+      type: object
+      allOf:
+        - properties:
+            clients:
+              type: array
+              items:
+                $ref: '#/components/schemas/clientDetail'
+        - $ref: '#/components/schemas/tookFragment'
+
+    clientDetail:
+      type: object
+      allOf:
+        - properties:
+            client:
+              type: string
+            name:
+              type: string
+            id:
+              type: integer
+          required:
+            - id
+            - client
+        - $ref: '#/components/schemas/clientDetailUpdatable'
+
+    clientDetailUpdatable:
+      description: Properties of client that can be updated
+      properties:
+        comment:
+          type: string
+        group:
+          type: array
+          items:
+            type: integer
+
+    domainList:
+      type: object
+      allOf:
+        - properties:
+            domains:
+              type: array
+              items:
+                $ref: '#/components/schemas/domainDetail'
+        - $ref: '#/components/schemas/tookFragment'
+    domainDetailUpdatable:
+      description: Properties of domain that can be updated
+      properties:
+        type:
+          type: string
+        kind:
+          type: string
+        comment:
+          type: string
+        groups:
+          type: array
+          items:
+            type: integer
+        enabled:
+          type: boolean
+
+    domainDetail:
+      allOf:
+        - $ref: '#/components/schemas/domainDetailUpdatable'
+        - properties:
+            domain:
+              type: string
+            unicode:
+              type: string
+            id:
+              type: integer
+            date_added:
+              type: integer
+            date_modified:
+              type: integer
+        - required:
+          - id
+          - domain
+          - unicode
+          - type
+          - kind
+          - groups
+          - enabled
+          - date_added
+          - date_modified
+    sessionResponse:
+      type: object
+      allOf:
+        - properties:
+            session:
+              $ref: '#/components/schemas/sessionDetail'
+        - $ref: '#/components/schemas/tookFragment'
+    errorResponse:
+      type: object
+      allOf:
+        - properties:
+            error:
+              $ref: '#/components/schemas/errorDetail'
+        - $ref: '#/components/schemas/tookFragment'
+    itemFragment:
+      type: object
+      properties:
+        item:
+          type: string
+    errorItemInfo:
+      type: object
+      allOf:
+        - properties:
+            error:
+              type: string
+        - $ref: '#/components/schemas/itemFragment'
+    errorDetail:
+      type: object
+      properties:
+        key:
+          type: string
+          description: Machine-readable error type
+        message:
+          type: string
+          description: Human-readable error message
+        hint:
+          type: string
+          nullable: true
+          description: No additional data available
+    passwordRequest:
+      type: object
+      description: Password to be sent to the API
+      properties:
+        password:
+          type: string
+          description: Password to be used for login
+        totp:
+          type: integer
+          description: Time-based one-time password (TOTP) token, required when 2FA is enabled
+    authSessionList:
+      description: List of all current sessions
+      type: object
+      allOf:
+        - properties:
+            sessions:
+              type: array
+              items:
+                $ref: '#/components/schemas/authSessionInfo'
+        - $ref: '#/components/schemas/tookFragment'
+    authSessionInfo:
+      description: Authenticated session info
+      type: object
+      properties:
+        id:
+          description: Session ID
+          type: integer
+        valid:
+          description: Valid session indicator
+          type: boolean
+        app:
+          description: Indicator if this session was initiated using an application password
+          type: boolean
+        cli:
+          description: Indicator if this session was initiated using the command-line interface (CLI)
+          type: boolean
+        login_at:
+          type: integer
+        last_active:
+          type: integer
+        remote_addr:
+          type: string
+        user_agent:
+          type: string
+        x_forwarded_for:
+          type: string
+      required:
+        - id
+        - valid
+        - app
+        - cli
+        - login_at
+        - last_active
+        - remote_addr
+    sessionDetail:
+      type: object
+      description: Session object
+      required:
+        - valid
+        - sid
+        - validity
+        - message
+        - totp
+      properties:
+        valid:
+          type: boolean
+          description: Valid session indicator (client is authenticated)
+        totp:
+          type: boolean
+          description: Whether 2FA (TOTP) is enabled on this Pi-hole
+        sid:
+          type: string
+          description: Session ID
+          nullable: true
+        csrf:
+          type: string
+          description: CSRF token
+          nullable: true
+        validity:
+          type: integer
+          description: Remaining lifetime of this session unless refreshed (seconds)
+        message:
+          type: string
+          description: Human-readable message describing the session status
+          nullable: true
+    tookFragment:
+      type: object
+      properties:
+        took:
+          type: number
+          description: Time in seconds it took to process the request
