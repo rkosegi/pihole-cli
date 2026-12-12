@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-.PHONY: test clean build build-all
+.PHONY: test clean build build-all docs
 
 .DEFAULT_GOAL := build
 
@@ -60,6 +60,9 @@ download-specs: prepare
 
 gen:
 	go generate -v ./pkg/api/...
+
+docs:
+	go run ./tools/docgen/
 
 update-go-deps:
 	@for m in $$(go list -mod=readonly -m -f '{{ if and (not .Indirect) (not .Main)}}{{.Path}}{{end}}' all); do \

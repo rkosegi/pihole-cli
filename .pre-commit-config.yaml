@@ -13,6 +13,20 @@
 # limitations under the License.
 ---
 repos:
+  - repo: local
+    hooks:
+      - id: license-eye-header
+        name: Check license headers (skywalking-eyes)
+        language: golang
+        additional_dependencies:
+          - github.com/apache/skywalking-eyes/cmd/license-eye@v0.9.0
+        entry: license-eye header check
+        pass_filenames: true
+      - id: regenerate-docs
+        name: Regenerate documentation from sources
+        language: system
+        entry: make docs
+        pass_filenames: false
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
@@ -53,12 +67,3 @@ repos:
         files: ^\.licenserc\.yaml$
         args:
           - https://raw.githubusercontent.com/rkosegi/json-schemas/refs/heads/main/schemas/apache/skywalking-eyes/v0.9.0/licenserc.json
-  - repo: local
-    hooks:
-      - id: license-eye-header
-        name: Check license headers (skywalking-eyes)
-        language: golang
-        additional_dependencies:
-          - github.com/apache/skywalking-eyes/cmd/license-eye@v0.9.0
-        entry: license-eye header check
-        pass_filenames: true

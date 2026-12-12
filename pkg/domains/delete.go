@@ -33,16 +33,19 @@ func newDeleteCmd() *cobra.Command {
 		Aliases: DeleteAliases(),
 		Short:   "Delete a domain",
 		Long: `Delete existing domain from instance.
+Notes:
 
-Caller must supply domain name, domain kind and domain type:
+  - ⚠️ Caller must supply domain name, domain kind and domain type.
 
-  🔹 phcli domains delete --type deny --kind exact --domain acme.tld
+  - ℹ️ Successful removal of specified domain is determined by status code 204 from instance.
 
-Notes
-
-  ℹ️ Successful removal of specified domain is determined by status code 204 from instance.
-  ℹ️ If specified domain is not defined on instance, program exists cleanly
+  - ℹ️ If specified domain is not defined on instance, program exists cleanly
      instead of reporting error. Any other status code is considered as error.
+`,
+		Example: `
+# Delete a domain of type "deny", kind "exact" with name "acme.tld"
+
+phcli domains delete --type deny --kind exact --domain acme.tld
 `,
 		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
 			if err = cd.checkIsKindValid(true); err != nil {

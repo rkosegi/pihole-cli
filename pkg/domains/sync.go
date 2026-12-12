@@ -33,28 +33,28 @@ func newSyncCmd() *cobra.Command {
 		Short: "Sync domains",
 		Long: `Sync domains between 2 instances.
 
-Examples:
-
-  🔹 phcli domains sync --to-profile another-pihole
-
-       Copy all domains of any type and any kind from actual profile profile
-       with name "another-pihole".
-
-  🔹 phcli domains sync --to-profile another-pihole --type deny --kind exact
-
-       Copy all domains of type "deny" and kind "exact" from actual profile profile
-       with name "another-pihole".
-
-  🔹 phcli domains sync --to-profile another-pihole --delete
-
-       Copy all domains of any type and any kind from actual profile profile
-       with name "another-pihole". Domains that are not present in actual profile are deleted.
-
 Notes:
 
-  ⚠️  Synchronisation of groups is not supported yet.
-  ℹ️  If --type is omitted, all domain types are considered.
-  ℹ️  If --kind is omitted, all domain kinds are considered.
+  - ⚠️  Synchronisation of groups is not supported yet.
+  - ℹ️  If --type is omitted, all domain types are considered.
+  - ℹ️  If --kind is omitted, all domain kinds are considered.
+`,
+		Example: `
+# Copy all domains of any type and any kind from actual profile profile
+       with name "another-pihole"
+phcli domains sync --to-profile another-pihole
+
+
+# Copy all domains of type "deny" and kind "exact" from actual profile profile
+       with name "another-pihole".
+
+phcli domains sync --to-profile another-pihole --type deny --kind exact
+
+
+# Copy all domains of any type and any kind from actual profile profile
+       with name "another-pihole". Domains that are not present in actual profile are deleted.
+
+phcli domains sync --to-profile another-pihole --delete
 `,
 		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
 			return dd.InitSyncData(cmd)

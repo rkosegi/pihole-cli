@@ -33,16 +33,14 @@ func newDeleteCmd() *cobra.Command {
 		Short:   "Delete group",
 		Long: `Delete existing group from instance.
 
-Example:
-
-  🔹 phcli groups delete --group my-group-1
-
 Notes
 
-  ℹ️ Successful removal of specified group is determined by status code 204 from instance.
-  ℹ️ If specified group is not defined on instance, program exists cleanly
-     instead of reporting error. Any other status code is considered as error.
+  - ℹ️ Successful removal of specified group is determined by status code 204 from instance.
+
+  - ℹ️ If specified group is not defined on instance, program exists cleanly
+       instead of reporting error. Any other status code is considered as error.
 `,
+		Example: `phcli groups delete --group my-group-1`,
 		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
 			return cd.InitSimple(cmd)
 		},
