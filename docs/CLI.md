@@ -29,6 +29,8 @@
     - [ group list](#cmd-group-list)
   - [ info](#cmd-info)
     - [ info version](#cmd-info-version)
+  - [ maintenance](#cmd-maintenance)
+    - [ maintenance export](#cmd-maintenance-export)
   - [ version](#cmd-version)
 
 <a id="cmd-"></a>
@@ -52,6 +54,7 @@
 * [ domains](#cmd-domains)	 - Domains management
 * [ group](#cmd-group)	 - Group management
 * [ info](#cmd-info)	 - Print info about remote instance
+* [ maintenance](#cmd-maintenance)	 - Manage operations
 * [ version](#cmd-version)	 - Print the version of this tool
 
 
@@ -923,6 +926,84 @@ Print the version of this tool
 ### SEE ALSO
 
 * [ info](#cmd-info)	 - Print info about remote instance
+
+
+---
+
+<a id="cmd-maintenance"></a>
+
+##  maintenance
+
+Manage operations
+
+### Options
+
+```
+  -h, --help[=true|false]   help for maintenance
+```
+
+### SEE ALSO
+
+* [](#cmd-)	 -
+* [ maintenance export](#cmd-maintenance-export)	 - Export objects
+
+
+---
+
+<a id="cmd-maintenance-export"></a>
+
+##  maintenance export
+
+Export objects
+
+### Synopsis
+
+Export specified objects from running instance into local file.
+User can specify which objects to export.
+
+Those might include following:
+
+	- client - can be enabled with --clients
+	- domain - can be enabled with --domains
+	- group - can be enabled with --groups
+
+Objects types are not included by default, each of them must be explicitly mentioned or
+all object types can be enabled at once using --all flag.
+
+
+```
+ maintenance export [flags]
+```
+
+### Examples
+
+```
+
+# Export all objects
+phcli maintenance export --all
+
+# Export only groups
+phcli maintenance export --groups
+
+```
+
+### Options
+
+```
+      --all[=true|false]       Include all object types in export
+      --clients[=true|false]   Include clients in export
+      --config string          Path to the configuration file
+      --domains[=true|false]   Include domains in export
+      --dry-run[=true|false]   Don't actually do anything, only print what would happen
+      --file string            Path to the target file, where export will be written into (default "export.yaml")
+      --groups[=true|false]    Include groups in export
+  -h, --help[=true|false]      help for export
+      --profile string         Name of connection profile to use
+```
+
+### SEE ALSO
+
+* [ maintenance](#cmd-maintenance)	 - Manage operations
 
 
 ---

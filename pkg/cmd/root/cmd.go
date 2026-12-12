@@ -24,6 +24,7 @@ import (
 	"github.com/rkosegi/pihole-cli/pkg/domains"
 	"github.com/rkosegi/pihole-cli/pkg/group"
 	"github.com/rkosegi/pihole-cli/pkg/info"
+	"github.com/rkosegi/pihole-cli/pkg/maintenance"
 	"github.com/rkosegi/pihole-cli/pkg/version"
 	"github.com/spf13/cobra"
 )
@@ -38,5 +39,6 @@ func Cmd() *cobra.Command {
 	root.AddCommand(domains.NewCommand())
 	root.AddCommand(version.NewCommand())
 	root.AddCommand(info.NewCommand())
+	root.AddCommand(maintenance.NewCommand())
 	return root
 }

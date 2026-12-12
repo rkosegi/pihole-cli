@@ -67,7 +67,7 @@
 
 
  - `maintenance` - Maintenance operations
-   - ⛔ `export` export object from instance to file
+   - ✅ `export` export object from instance to file
    - ⛔ `import` import objects from file into instance
    - ⛔ `clear` clear (delete) object from instance
 
@@ -139,7 +139,7 @@ To remove i.e. profile `instance-1`, use `phcli config delete-profile instance-1
 
 ### Maintenance
 
-⚠️ not yet implemented
+🚧 not yet fully implemented. Currently only export works.
 
 #### Take backup (export)
 

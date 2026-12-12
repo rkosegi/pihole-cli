@@ -177,7 +177,7 @@ func (c *CliData) InitSimple(cmd *cobra.Command) (err error) {
 }
 
 func (c *CliData) AddNameFlag(pf *pflag.FlagSet, name, usage string) {
-	pf.StringVar(&c.Name, name, "", usage)
+	pf.StringVar(&c.Name, name, c.Name, usage)
 }
 
 func (c *CliData) AddPFlags(pf *pflag.FlagSet) {
