@@ -30,7 +30,10 @@ import (
 )
 
 func Cmd() *cobra.Command {
-	root := &cobra.Command{}
+	root := &cobra.Command{
+		Use:   "phcli",
+		Short: "Manage Pi-hole instance from command line",
+	}
 	root.AddCommand(group.NewCommand())
 	root.AddCommand(client.NewCommand())
 	root.AddCommand(config.NewCommand())

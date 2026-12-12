@@ -25,8 +25,9 @@ import (
 func newVersionCmd() *cobra.Command {
 	dd := &CliData{}
 	cmd := &cobra.Command{
-		Use:   "version",
-		Short: "Print the version of this tool",
+		Use:        "version",
+		Short:      "Print the version of remote instance",
+		SuggestFor: []string{"version"},
 		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
 			cu := NewConfigUtil(dd.ConfigFile)
 			dd.Api, _, _, err = cu.ClientForProfile(dd.ProfileName, cmd.ErrOrStderr(), true)

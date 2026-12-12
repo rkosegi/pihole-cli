@@ -1,68 +1,68 @@
-#  CLI reference
+# phcli CLI reference
 
-- [](#cmd-)
-  - [ auth](#cmd-auth)
-    - [ auth delete](#cmd-auth-delete)
-    - [ auth list](#cmd-auth-list)
-    - [ auth login](#cmd-auth-login)
-    - [ auth logout](#cmd-auth-logout)
-    - [ auth status](#cmd-auth-status)
-  - [ blocking](#cmd-blocking)
-    - [ blocking get](#cmd-blocking-get)
-    - [ blocking set](#cmd-blocking-set)
-  - [ client](#cmd-client)
-    - [ client add](#cmd-client-add)
-    - [ client delete](#cmd-client-delete)
-    - [ client list](#cmd-client-list)
-    - [ client sync](#cmd-client-sync)
-  - [ config](#cmd-config)
-    - [ config delete-profile](#cmd-config-delete-profile)
-    - [ config set](#cmd-config-set)
-    - [ config set-default-profile](#cmd-config-set-default-profile)
-    - [ config view](#cmd-config-view)
-  - [ domains](#cmd-domains)
-    - [ domains delete](#cmd-domains-delete)
-    - [ domains list](#cmd-domains-list)
-    - [ domains sync](#cmd-domains-sync)
-  - [ group](#cmd-group)
-    - [ group delete](#cmd-group-delete)
-    - [ group list](#cmd-group-list)
-  - [ info](#cmd-info)
-    - [ info version](#cmd-info-version)
-  - [ maintenance](#cmd-maintenance)
-    - [ maintenance export](#cmd-maintenance-export)
-  - [ version](#cmd-version)
+- [phcli](#cmd-phcli)
+  - [phcli auth](#cmd-phcli-auth)
+    - [phcli auth delete](#cmd-phcli-auth-delete)
+    - [phcli auth list](#cmd-phcli-auth-list)
+    - [phcli auth login](#cmd-phcli-auth-login)
+    - [phcli auth logout](#cmd-phcli-auth-logout)
+    - [phcli auth status](#cmd-phcli-auth-status)
+  - [phcli blocking](#cmd-phcli-blocking)
+    - [phcli blocking get](#cmd-phcli-blocking-get)
+    - [phcli blocking set](#cmd-phcli-blocking-set)
+  - [phcli client](#cmd-phcli-client)
+    - [phcli client add](#cmd-phcli-client-add)
+    - [phcli client delete](#cmd-phcli-client-delete)
+    - [phcli client list](#cmd-phcli-client-list)
+    - [phcli client sync](#cmd-phcli-client-sync)
+  - [phcli config](#cmd-phcli-config)
+    - [phcli config delete-profile](#cmd-phcli-config-delete-profile)
+    - [phcli config set](#cmd-phcli-config-set)
+    - [phcli config set-default-profile](#cmd-phcli-config-set-default-profile)
+    - [phcli config view](#cmd-phcli-config-view)
+  - [phcli domains](#cmd-phcli-domains)
+    - [phcli domains delete](#cmd-phcli-domains-delete)
+    - [phcli domains list](#cmd-phcli-domains-list)
+    - [phcli domains sync](#cmd-phcli-domains-sync)
+  - [phcli group](#cmd-phcli-group)
+    - [phcli group delete](#cmd-phcli-group-delete)
+    - [phcli group list](#cmd-phcli-group-list)
+  - [phcli info](#cmd-phcli-info)
+    - [phcli info version](#cmd-phcli-info-version)
+  - [phcli maintenance](#cmd-phcli-maintenance)
+    - [phcli maintenance export](#cmd-phcli-maintenance-export)
+  - [phcli version](#cmd-phcli-version)
 
-<a id="cmd-"></a>
+<a id="cmd-phcli"></a>
 
-##
+## phcli
 
-
+Manage Pi-hole instance from command line
 
 ### Options
 
 ```
-  -h, --help[=true|false]   help for this command
+  -h, --help[=true|false]   help for phcli
 ```
 
 ### SEE ALSO
 
-* [ auth](#cmd-auth)	 - Manage authentication
-* [ blocking](#cmd-blocking)	 - DNS blocking
-* [ client](#cmd-client)	 - Client management
-* [ config](#cmd-config)	 - Manage or view configuration
-* [ domains](#cmd-domains)	 - Domains management
-* [ group](#cmd-group)	 - Group management
-* [ info](#cmd-info)	 - Print info about remote instance
-* [ maintenance](#cmd-maintenance)	 - Manage operations
-* [ version](#cmd-version)	 - Print the version of this tool
+* [phcli auth](#cmd-phcli-auth)	 - Manage authentication
+* [phcli blocking](#cmd-phcli-blocking)	 - DNS blocking
+* [phcli client](#cmd-phcli-client)	 - Client management
+* [phcli config](#cmd-phcli-config)	 - Manage or view configuration
+* [phcli domains](#cmd-phcli-domains)	 - Domains management
+* [phcli group](#cmd-phcli-group)	 - Group management
+* [phcli info](#cmd-phcli-info)	 - Print info about remote instance
+* [phcli maintenance](#cmd-phcli-maintenance)	 - Manage operations
+* [phcli version](#cmd-phcli-version)	 - Print the version of this tool
 
 
 ---
 
-<a id="cmd-auth"></a>
+<a id="cmd-phcli-auth"></a>
 
-##  auth
+## phcli auth
 
 Manage authentication
 
@@ -81,24 +81,24 @@ Authentication depends on active configuration profile. Check more details with 
 
 ### SEE ALSO
 
-* [](#cmd-)	 -
-* [ auth delete](#cmd-auth-delete)	 - Delete authenticated session by ID
-* [ auth list](#cmd-auth-list)	 - List all sessions
-* [ auth login](#cmd-auth-login)	 - Login to API with a token
-* [ auth logout](#cmd-auth-logout)	 - Logout from API by invalidating SID
-* [ auth status](#cmd-auth-status)	 -
+* [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli auth delete](#cmd-phcli-auth-delete)	 - Delete authenticated session by ID
+* [phcli auth list](#cmd-phcli-auth-list)	 - List all sessions
+* [phcli auth login](#cmd-phcli-auth-login)	 - Login to API with a token
+* [phcli auth logout](#cmd-phcli-auth-logout)	 - Logout from API by invalidating SID
+* [phcli auth status](#cmd-phcli-auth-status)	 -
 
 
 ---
 
-<a id="cmd-auth-delete"></a>
+<a id="cmd-phcli-auth-delete"></a>
 
-##  auth delete
+## phcli auth delete
 
 Delete authenticated session by ID
 
 ```
- auth delete [flags]
+phcli auth delete [flags]
 ```
 
 ### Options
@@ -111,19 +111,19 @@ Delete authenticated session by ID
 
 ### SEE ALSO
 
-* [ auth](#cmd-auth)	 - Manage authentication
+* [phcli auth](#cmd-phcli-auth)	 - Manage authentication
 
 
 ---
 
-<a id="cmd-auth-list"></a>
+<a id="cmd-phcli-auth-list"></a>
 
-##  auth list
+## phcli auth list
 
 List all sessions
 
 ```
- auth list [flags]
+phcli auth list [flags]
 ```
 
 ### Options
@@ -136,19 +136,19 @@ List all sessions
 
 ### SEE ALSO
 
-* [ auth](#cmd-auth)	 - Manage authentication
+* [phcli auth](#cmd-phcli-auth)	 - Manage authentication
 
 
 ---
 
-<a id="cmd-auth-login"></a>
+<a id="cmd-phcli-auth-login"></a>
 
-##  auth login
+## phcli auth login
 
 Login to API with a token
 
 ```
- auth login [flags]
+phcli auth login [flags]
 ```
 
 ### Options
@@ -161,14 +161,14 @@ Login to API with a token
 
 ### SEE ALSO
 
-* [ auth](#cmd-auth)	 - Manage authentication
+* [phcli auth](#cmd-phcli-auth)	 - Manage authentication
 
 
 ---
 
-<a id="cmd-auth-logout"></a>
+<a id="cmd-phcli-auth-logout"></a>
 
-##  auth logout
+## phcli auth logout
 
 Logout from API by invalidating SID
 
@@ -180,7 +180,7 @@ If session is not valid, message is logged, but program exits cleanly.
 
 
 ```
- auth logout [flags]
+phcli auth logout [flags]
 ```
 
 ### Options
@@ -193,19 +193,19 @@ If session is not valid, message is logged, but program exits cleanly.
 
 ### SEE ALSO
 
-* [ auth](#cmd-auth)	 - Manage authentication
+* [phcli auth](#cmd-phcli-auth)	 - Manage authentication
 
 
 ---
 
-<a id="cmd-auth-status"></a>
+<a id="cmd-phcli-auth-status"></a>
 
-##  auth status
+## phcli auth status
 
 
 
 ```
- auth status [flags]
+phcli auth status [flags]
 ```
 
 ### Options
@@ -218,14 +218,14 @@ If session is not valid, message is logged, but program exits cleanly.
 
 ### SEE ALSO
 
-* [ auth](#cmd-auth)	 - Manage authentication
+* [phcli auth](#cmd-phcli-auth)	 - Manage authentication
 
 
 ---
 
-<a id="cmd-blocking"></a>
+<a id="cmd-phcli-blocking"></a>
 
-##  blocking
+## phcli blocking
 
 DNS blocking
 
@@ -237,21 +237,21 @@ DNS blocking
 
 ### SEE ALSO
 
-* [](#cmd-)	 -
-* [ blocking get](#cmd-blocking-get)	 - Get a DNS blocking status
-* [ blocking set](#cmd-blocking-set)	 - Set a DNS blocking status
+* [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli blocking get](#cmd-phcli-blocking-get)	 - Get a DNS blocking status
+* [phcli blocking set](#cmd-phcli-blocking-set)	 - Set a DNS blocking status
 
 
 ---
 
-<a id="cmd-blocking-get"></a>
+<a id="cmd-phcli-blocking-get"></a>
 
-##  blocking get
+## phcli blocking get
 
 Get a DNS blocking status
 
 ```
- blocking get [flags]
+phcli blocking get [flags]
 ```
 
 ### Options
@@ -264,19 +264,19 @@ Get a DNS blocking status
 
 ### SEE ALSO
 
-* [ blocking](#cmd-blocking)	 - DNS blocking
+* [phcli blocking](#cmd-phcli-blocking)	 - DNS blocking
 
 
 ---
 
-<a id="cmd-blocking-set"></a>
+<a id="cmd-phcli-blocking-set"></a>
 
-##  blocking set
+## phcli blocking set
 
 Set a DNS blocking status
 
 ```
- blocking set [flags]
+phcli blocking set [flags]
 ```
 
 ### Options
@@ -291,14 +291,14 @@ Set a DNS blocking status
 
 ### SEE ALSO
 
-* [ blocking](#cmd-blocking)	 - DNS blocking
+* [phcli blocking](#cmd-phcli-blocking)	 - DNS blocking
 
 
 ---
 
-<a id="cmd-client"></a>
+<a id="cmd-phcli-client"></a>
 
-##  client
+## phcli client
 
 Client management
 
@@ -310,23 +310,23 @@ Client management
 
 ### SEE ALSO
 
-* [](#cmd-)	 -
-* [ client add](#cmd-client-add)	 - Add a client
-* [ client delete](#cmd-client-delete)	 - Delete client by name
-* [ client list](#cmd-client-list)	 - List all clients
-* [ client sync](#cmd-client-sync)	 - Sync clients
+* [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli client add](#cmd-phcli-client-add)	 - Add a client
+* [phcli client delete](#cmd-phcli-client-delete)	 - Delete client by name
+* [phcli client list](#cmd-phcli-client-list)	 - List all clients
+* [phcli client sync](#cmd-phcli-client-sync)	 - Sync clients
 
 
 ---
 
-<a id="cmd-client-add"></a>
+<a id="cmd-phcli-client-add"></a>
 
-##  client add
+## phcli client add
 
 Add a client
 
 ```
- client add [flags]
+phcli client add [flags]
 ```
 
 ### Options
@@ -342,19 +342,19 @@ Add a client
 
 ### SEE ALSO
 
-* [ client](#cmd-client)	 - Client management
+* [phcli client](#cmd-phcli-client)	 - Client management
 
 
 ---
 
-<a id="cmd-client-delete"></a>
+<a id="cmd-phcli-client-delete"></a>
 
-##  client delete
+## phcli client delete
 
 Delete client by name
 
 ```
- client delete [flags]
+phcli client delete [flags]
 ```
 
 ### Options
@@ -368,19 +368,19 @@ Delete client by name
 
 ### SEE ALSO
 
-* [ client](#cmd-client)	 - Client management
+* [phcli client](#cmd-phcli-client)	 - Client management
 
 
 ---
 
-<a id="cmd-client-list"></a>
+<a id="cmd-phcli-client-list"></a>
 
-##  client list
+## phcli client list
 
 List all clients
 
 ```
- client list [flags]
+phcli client list [flags]
 ```
 
 ### Options
@@ -393,14 +393,14 @@ List all clients
 
 ### SEE ALSO
 
-* [ client](#cmd-client)	 - Client management
+* [phcli client](#cmd-phcli-client)	 - Client management
 
 
 ---
 
-<a id="cmd-client-sync"></a>
+<a id="cmd-phcli-client-sync"></a>
 
-##  client sync
+## phcli client sync
 
 Sync clients
 
@@ -409,7 +409,7 @@ Sync clients
 Sync clients between 2 instances.
 
 ```
- client sync [flags]
+phcli client sync [flags]
 ```
 
 ### Options
@@ -425,14 +425,14 @@ Sync clients between 2 instances.
 
 ### SEE ALSO
 
-* [ client](#cmd-client)	 - Client management
+* [phcli client](#cmd-phcli-client)	 - Client management
 
 
 ---
 
-<a id="cmd-config"></a>
+<a id="cmd-phcli-config"></a>
 
-##  config
+## phcli config
 
 Manage or view configuration
 
@@ -460,18 +460,18 @@ Configuration is searched in following locations, in exactly this order:
 
 ### SEE ALSO
 
-* [](#cmd-)	 -
-* [ config delete-profile](#cmd-config-delete-profile)	 - Delete a profile
-* [ config set](#cmd-config-set)	 - set profile attributes
-* [ config set-default-profile](#cmd-config-set-default-profile)	 - Sets the default profile name
-* [ config view](#cmd-config-view)	 - View full configuration
+* [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli config delete-profile](#cmd-phcli-config-delete-profile)	 - Delete a profile
+* [phcli config set](#cmd-phcli-config-set)	 - set profile attributes
+* [phcli config set-default-profile](#cmd-phcli-config-set-default-profile)	 - Sets the default profile name
+* [phcli config view](#cmd-phcli-config-view)	 - View full configuration
 
 
 ---
 
-<a id="cmd-config-delete-profile"></a>
+<a id="cmd-phcli-config-delete-profile"></a>
 
-##  config delete-profile
+## phcli config delete-profile
 
 Delete a profile
 
@@ -486,7 +486,7 @@ Notes:
 
 
 ```
- config delete-profile [flags]
+phcli config delete-profile [flags]
 ```
 
 ### Examples
@@ -516,14 +516,14 @@ This deletes profile from a configuration file whose location is stored in envir
 
 ### SEE ALSO
 
-* [ config](#cmd-config)	 - Manage or view configuration
+* [phcli config](#cmd-phcli-config)	 - Manage or view configuration
 
 
 ---
 
-<a id="cmd-config-set"></a>
+<a id="cmd-phcli-config-set"></a>
 
-##  config set
+## phcli config set
 
 set profile attributes
 
@@ -551,7 +551,7 @@ Notes:
 
 
 ```
- config set [flags]
+phcli config set [flags]
 ```
 
 ### Examples
@@ -581,19 +581,19 @@ Update URL and CA certificate in profile 'other'.
 
 ### SEE ALSO
 
-* [ config](#cmd-config)	 - Manage or view configuration
+* [phcli config](#cmd-phcli-config)	 - Manage or view configuration
 
 
 ---
 
-<a id="cmd-config-set-default-profile"></a>
+<a id="cmd-phcli-config-set-default-profile"></a>
 
-##  config set-default-profile
+## phcli config set-default-profile
 
 Sets the default profile name
 
 ```
- config set-default-profile [flags]
+phcli config set-default-profile [flags]
 ```
 
 ### Options
@@ -605,19 +605,19 @@ Sets the default profile name
 
 ### SEE ALSO
 
-* [ config](#cmd-config)	 - Manage or view configuration
+* [phcli config](#cmd-phcli-config)	 - Manage or view configuration
 
 
 ---
 
-<a id="cmd-config-view"></a>
+<a id="cmd-phcli-config-view"></a>
 
-##  config view
+## phcli config view
 
 View full configuration
 
 ```
- config view [flags]
+phcli config view [flags]
 ```
 
 ### Options
@@ -629,14 +629,14 @@ View full configuration
 
 ### SEE ALSO
 
-* [ config](#cmd-config)	 - Manage or view configuration
+* [phcli config](#cmd-phcli-config)	 - Manage or view configuration
 
 
 ---
 
-<a id="cmd-domains"></a>
+<a id="cmd-phcli-domains"></a>
 
-##  domains
+## phcli domains
 
 Domains management
 
@@ -648,17 +648,17 @@ Domains management
 
 ### SEE ALSO
 
-* [](#cmd-)	 -
-* [ domains delete](#cmd-domains-delete)	 - Delete a domain
-* [ domains list](#cmd-domains-list)	 - List domains
-* [ domains sync](#cmd-domains-sync)	 - Sync domains
+* [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli domains delete](#cmd-phcli-domains-delete)	 - Delete a domain
+* [phcli domains list](#cmd-phcli-domains-list)	 - List domains
+* [phcli domains sync](#cmd-phcli-domains-sync)	 - Sync domains
 
 
 ---
 
-<a id="cmd-domains-delete"></a>
+<a id="cmd-phcli-domains-delete"></a>
 
-##  domains delete
+## phcli domains delete
 
 Delete a domain
 
@@ -676,7 +676,7 @@ Notes:
 
 
 ```
- domains delete [flags]
+phcli domains delete [flags]
 ```
 
 ### Examples
@@ -702,19 +702,19 @@ phcli domains delete --type deny --kind exact --domain acme.tld
 
 ### SEE ALSO
 
-* [ domains](#cmd-domains)	 - Domains management
+* [phcli domains](#cmd-phcli-domains)	 - Domains management
 
 
 ---
 
-<a id="cmd-domains-list"></a>
+<a id="cmd-phcli-domains-list"></a>
 
-##  domains list
+## phcli domains list
 
 List domains
 
 ```
- domains list [flags]
+phcli domains list [flags]
 ```
 
 ### Options
@@ -729,14 +729,14 @@ List domains
 
 ### SEE ALSO
 
-* [ domains](#cmd-domains)	 - Domains management
+* [phcli domains](#cmd-phcli-domains)	 - Domains management
 
 
 ---
 
-<a id="cmd-domains-sync"></a>
+<a id="cmd-phcli-domains-sync"></a>
 
-##  domains sync
+## phcli domains sync
 
 Sync domains
 
@@ -752,7 +752,7 @@ Notes:
 
 
 ```
- domains sync [flags]
+phcli domains sync [flags]
 ```
 
 ### Examples
@@ -792,14 +792,14 @@ phcli domains sync --to-profile another-pihole --delete
 
 ### SEE ALSO
 
-* [ domains](#cmd-domains)	 - Domains management
+* [phcli domains](#cmd-phcli-domains)	 - Domains management
 
 
 ---
 
-<a id="cmd-group"></a>
+<a id="cmd-phcli-group"></a>
 
-##  group
+## phcli group
 
 Group management
 
@@ -811,16 +811,16 @@ Group management
 
 ### SEE ALSO
 
-* [](#cmd-)	 -
-* [ group delete](#cmd-group-delete)	 - Delete group
-* [ group list](#cmd-group-list)	 - List all groups
+* [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli group delete](#cmd-phcli-group-delete)	 - Delete group
+* [phcli group list](#cmd-phcli-group-list)	 - List all groups
 
 
 ---
 
-<a id="cmd-group-delete"></a>
+<a id="cmd-phcli-group-delete"></a>
 
-##  group delete
+## phcli group delete
 
 Delete group
 
@@ -837,7 +837,7 @@ Notes
 
 
 ```
- group delete [flags]
+phcli group delete [flags]
 ```
 
 ### Examples
@@ -857,19 +857,19 @@ phcli groups delete --group my-group-1
 
 ### SEE ALSO
 
-* [ group](#cmd-group)	 - Group management
+* [phcli group](#cmd-phcli-group)	 - Group management
 
 
 ---
 
-<a id="cmd-group-list"></a>
+<a id="cmd-phcli-group-list"></a>
 
-##  group list
+## phcli group list
 
 List all groups
 
 ```
- group list [flags]
+phcli group list [flags]
 ```
 
 ### Options
@@ -882,14 +882,14 @@ List all groups
 
 ### SEE ALSO
 
-* [ group](#cmd-group)	 - Group management
+* [phcli group](#cmd-phcli-group)	 - Group management
 
 
 ---
 
-<a id="cmd-info"></a>
+<a id="cmd-phcli-info"></a>
 
-##  info
+## phcli info
 
 Print info about remote instance
 
@@ -901,20 +901,20 @@ Print info about remote instance
 
 ### SEE ALSO
 
-* [](#cmd-)	 -
-* [ info version](#cmd-info-version)	 - Print the version of this tool
+* [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli info version](#cmd-phcli-info-version)	 - Print the version of remote instance
 
 
 ---
 
-<a id="cmd-info-version"></a>
+<a id="cmd-phcli-info-version"></a>
 
-##  info version
+## phcli info version
 
-Print the version of this tool
+Print the version of remote instance
 
 ```
- info version [flags]
+phcli info version [flags]
 ```
 
 ### Options
@@ -925,14 +925,14 @@ Print the version of this tool
 
 ### SEE ALSO
 
-* [ info](#cmd-info)	 - Print info about remote instance
+* [phcli info](#cmd-phcli-info)	 - Print info about remote instance
 
 
 ---
 
-<a id="cmd-maintenance"></a>
+<a id="cmd-phcli-maintenance"></a>
 
-##  maintenance
+## phcli maintenance
 
 Manage operations
 
@@ -944,15 +944,15 @@ Manage operations
 
 ### SEE ALSO
 
-* [](#cmd-)	 -
-* [ maintenance export](#cmd-maintenance-export)	 - Export objects
+* [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli maintenance export](#cmd-phcli-maintenance-export)	 - Export objects
 
 
 ---
 
-<a id="cmd-maintenance-export"></a>
+<a id="cmd-phcli-maintenance-export"></a>
 
-##  maintenance export
+## phcli maintenance export
 
 Export objects
 
@@ -972,7 +972,7 @@ all object types can be enabled at once using --all flag.
 
 
 ```
- maintenance export [flags]
+phcli maintenance export [flags]
 ```
 
 ### Examples
@@ -1003,19 +1003,19 @@ phcli maintenance export --groups
 
 ### SEE ALSO
 
-* [ maintenance](#cmd-maintenance)	 - Manage operations
+* [phcli maintenance](#cmd-phcli-maintenance)	 - Manage operations
 
 
 ---
 
-<a id="cmd-version"></a>
+<a id="cmd-phcli-version"></a>
 
-##  version
+## phcli version
 
 Print the version of this tool
 
 ```
- version [flags]
+phcli version [flags]
 ```
 
 ### Options
@@ -1026,7 +1026,7 @@ Print the version of this tool
 
 ### SEE ALSO
 
-* [](#cmd-)	 -
+* [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
 
 
 ---
