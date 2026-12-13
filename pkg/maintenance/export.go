@@ -89,7 +89,7 @@ phcli maintenance export --groups
 			if cd.Domains {
 				_, _ = fmt.Fprintln(cmd.ErrOrStderr(), "Exporting domains ...")
 				if !cd.Dry {
-					clr, err := cd.Api.DomainsListWithResponse(cmd.Context())
+					clr, err := cd.Api.DomainListWithResponse(cmd.Context())
 					if err != nil {
 						return err
 					}

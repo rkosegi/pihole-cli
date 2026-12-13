@@ -20,11 +20,11 @@
     - [phcli config set](#cmd-phcli-config-set)
     - [phcli config set-default-profile](#cmd-phcli-config-set-default-profile)
     - [phcli config view](#cmd-phcli-config-view)
-  - [phcli domains](#cmd-phcli-domains)
-    - [phcli domains add](#cmd-phcli-domains-add)
-    - [phcli domains delete](#cmd-phcli-domains-delete)
-    - [phcli domains list](#cmd-phcli-domains-list)
-    - [phcli domains sync](#cmd-phcli-domains-sync)
+  - [phcli domain](#cmd-phcli-domain)
+    - [phcli domain add](#cmd-phcli-domain-add)
+    - [phcli domain delete](#cmd-phcli-domain-delete)
+    - [phcli domain list](#cmd-phcli-domain-list)
+    - [phcli domain sync](#cmd-phcli-domain-sync)
   - [phcli group](#cmd-phcli-group)
     - [phcli group add](#cmd-phcli-group-add)
     - [phcli group delete](#cmd-phcli-group-delete)
@@ -53,7 +53,7 @@ Manage Pi-hole instance from command line
 * [phcli blocking](#cmd-phcli-blocking)	 - DNS blocking
 * [phcli client](#cmd-phcli-client)	 - Client management
 * [phcli config](#cmd-phcli-config)	 - Manage or view configuration
-* [phcli domains](#cmd-phcli-domains)	 - Domains management
+* [phcli domain](#cmd-phcli-domain)	 - Domains management
 * [phcli group](#cmd-phcli-group)	 - Group management
 * [phcli info](#cmd-phcli-info)	 - Print info about remote instance
 * [phcli maintenance](#cmd-phcli-maintenance)	 - Manage operations
@@ -636,37 +636,37 @@ phcli config view [flags]
 
 ---
 
-<a id="cmd-phcli-domains"></a>
+<a id="cmd-phcli-domain"></a>
 
-## phcli domains
+## phcli domain
 
 Domains management
 
 ### Options
 
 ```
-  -h, --help[=true|false]   help for domains
+  -h, --help[=true|false]   help for domain
 ```
 
 ### SEE ALSO
 
 * [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
-* [phcli domains add](#cmd-phcli-domains-add)	 - Add new domain
-* [phcli domains delete](#cmd-phcli-domains-delete)	 - Delete a domain
-* [phcli domains list](#cmd-phcli-domains-list)	 - List domains
-* [phcli domains sync](#cmd-phcli-domains-sync)	 - Sync domains
+* [phcli domain add](#cmd-phcli-domain-add)	 - Add new domain
+* [phcli domain delete](#cmd-phcli-domain-delete)	 - Delete a domain
+* [phcli domain list](#cmd-phcli-domain-list)	 - List domains
+* [phcli domain sync](#cmd-phcli-domain-sync)	 - Sync domains
 
 
 ---
 
-<a id="cmd-phcli-domains-add"></a>
+<a id="cmd-phcli-domain-add"></a>
 
-## phcli domains add
+## phcli domain add
 
 Add new domain
 
 ```
-phcli domains add [flags]
+phcli domain add [flags]
 ```
 
 ### Options
@@ -685,14 +685,14 @@ phcli domains add [flags]
 
 ### SEE ALSO
 
-* [phcli domains](#cmd-phcli-domains)	 - Domains management
+* [phcli domain](#cmd-phcli-domain)	 - Domains management
 
 
 ---
 
-<a id="cmd-phcli-domains-delete"></a>
+<a id="cmd-phcli-domain-delete"></a>
 
-## phcli domains delete
+## phcli domain delete
 
 Delete a domain
 
@@ -710,7 +710,7 @@ Notes:
 
 
 ```
-phcli domains delete [flags]
+phcli domain delete [flags]
 ```
 
 ### Examples
@@ -736,19 +736,19 @@ phcli domains delete --type deny --kind exact --domain acme.tld
 
 ### SEE ALSO
 
-* [phcli domains](#cmd-phcli-domains)	 - Domains management
+* [phcli domain](#cmd-phcli-domain)	 - Domains management
 
 
 ---
 
-<a id="cmd-phcli-domains-list"></a>
+<a id="cmd-phcli-domain-list"></a>
 
-## phcli domains list
+## phcli domain list
 
 List domains
 
 ```
-phcli domains list [flags]
+phcli domain list [flags]
 ```
 
 ### Options
@@ -763,14 +763,14 @@ phcli domains list [flags]
 
 ### SEE ALSO
 
-* [phcli domains](#cmd-phcli-domains)	 - Domains management
+* [phcli domain](#cmd-phcli-domain)	 - Domains management
 
 
 ---
 
-<a id="cmd-phcli-domains-sync"></a>
+<a id="cmd-phcli-domain-sync"></a>
 
-## phcli domains sync
+## phcli domain sync
 
 Sync domains
 
@@ -786,7 +786,7 @@ Notes:
 
 
 ```
-phcli domains sync [flags]
+phcli domain sync [flags]
 ```
 
 ### Examples
@@ -826,7 +826,7 @@ phcli domains sync --to-profile another-pihole --delete
 
 ### SEE ALSO
 
-* [phcli domains](#cmd-phcli-domains)	 - Domains management
+* [phcli domain](#cmd-phcli-domain)	 - Domains management
 
 
 ---

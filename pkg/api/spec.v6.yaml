@@ -254,7 +254,7 @@ paths:
   /domains:
     get:
       summary: List all domains
-      operationId: domainsList
+      operationId: domainList
       responses:
         '200':
           $ref: '#/components/responses/domainListResponseObject'

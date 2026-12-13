@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-package domains
+package domain
 
 import (
 	"errors"
@@ -78,8 +78,8 @@ func (d *domainData) checkIsTypeValid(required bool) error {
 
 func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "domains",
-		Aliases: []string{"domain"},
+		Use:     "domain",
+		Aliases: []string{"domains", "dom"},
 		Short:   "Domains management",
 	}
 	cmd.AddCommand(newListCmd())

@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-package domains
+package domain
 
 import (
 	"fmt"
@@ -60,14 +60,14 @@ phcli domains sync --to-profile another-pihole --delete
 			return dd.InitSyncData(cmd)
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			leftDomains, err := dd.Api.DomainsListWithResponse(cmd.Context())
+			leftDomains, err := dd.Api.DomainListWithResponse(cmd.Context())
 			if err != nil {
 				return err
 			}
 			if leftDomains.StatusCode() != http.StatusOK {
 				return ExitError(leftDomains.Status(), ExitCodeUnauthorized)
 			}
-			rightDomains, err := dd.OtherApi.DomainsListWithResponse(cmd.Context())
+			rightDomains, err := dd.OtherApi.DomainListWithResponse(cmd.Context())
 			if err != nil {
 				return err
 			}

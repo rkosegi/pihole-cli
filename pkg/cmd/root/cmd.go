@@ -21,7 +21,7 @@ import (
 	"github.com/rkosegi/pihole-cli/pkg/blocking"
 	"github.com/rkosegi/pihole-cli/pkg/client"
 	"github.com/rkosegi/pihole-cli/pkg/config"
-	"github.com/rkosegi/pihole-cli/pkg/domains"
+	"github.com/rkosegi/pihole-cli/pkg/domain"
 	"github.com/rkosegi/pihole-cli/pkg/group"
 	"github.com/rkosegi/pihole-cli/pkg/info"
 	"github.com/rkosegi/pihole-cli/pkg/maintenance"
@@ -39,7 +39,7 @@ func Cmd() *cobra.Command {
 	root.AddCommand(config.NewCommand())
 	root.AddCommand(auth.NewCommand())
 	root.AddCommand(blocking.NewCommand())
-	root.AddCommand(domains.NewCommand())
+	root.AddCommand(domain.NewCommand())
 	root.AddCommand(version.NewCommand())
 	root.AddCommand(info.NewCommand())
 	root.AddCommand(maintenance.NewCommand())

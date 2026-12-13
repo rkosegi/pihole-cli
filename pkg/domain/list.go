@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-package domains
+package domain
 
 import (
 	"context"
@@ -59,15 +59,15 @@ func newListCmd() *cobra.Command {
 			return dd.InitSimple(cmd)
 		},
 		RunE: func(cmd *cobra.Command, args []string) (err error) {
-			return ListResultHandler[*api.DomainsListResponseDto](cmd, dd.Api,
-				func(ctx context.Context, cl api.ClientWithResponsesInterface) (*api.DomainsListResponseDto, error) {
-					return dd.Api.DomainsListWithResponse(cmd.Context())
+			return ListResultHandler[*api.DomainListResponseDto](cmd, dd.Api,
+				func(ctx context.Context, cl api.ClientWithResponsesInterface) (*api.DomainListResponseDto, error) {
+					return dd.Api.DomainListWithResponse(cmd.Context())
 				},
-				map[int]func(lres *api.DomainsListResponseDto, cmd *cobra.Command) error{
-					http.StatusOK: func(lres *api.DomainsListResponseDto, cmd *cobra.Command) error {
+				map[int]func(lres *api.DomainListResponseDto, cmd *cobra.Command) error{
+					http.StatusOK: func(lres *api.DomainListResponseDto, cmd *cobra.Command) error {
 						return DefaultTableOutput[api.DomainDetail](cmd, *lres.JSON200.Domains, tblOpts...)
 					},
-					http.StatusUnauthorized: func(lres *api.DomainsListResponseDto, cmd *cobra.Command) error {
+					http.StatusUnauthorized: func(lres *api.DomainListResponseDto, cmd *cobra.Command) error {
 						return ExitError(*lres.JSON401.Error.Message, ExitCodeUnauthorized)
 					},
 				})

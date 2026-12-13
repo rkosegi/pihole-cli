@@ -533,10 +533,10 @@ type ClientInterface interface {
 	// Corresponds with POST /dns/blocking (the `BlockingSet` operationId).
 	BlockingSet(ctx context.Context, body BlockingSetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DomainsList List all domains
+	// DomainList List all domains
 	//
-	// Corresponds with GET /domains (the `DomainsList` operationId).
-	DomainsList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /domains (the `DomainList` operationId).
+	DomainList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DomainCreateWithBody Create domain
 	//
@@ -867,11 +867,11 @@ func (c *Client) BlockingSet(ctx context.Context, body BlockingSetJSONRequestBod
 	return c.Client.Do(req)
 }
 
-// DomainsList List all domains
+// DomainList List all domains
 //
-// Corresponds with GET /domains (the `DomainsList` operationId).
-func (c *Client) DomainsList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDomainsListRequest(c.Server)
+// Corresponds with GET /domains (the `DomainList` operationId).
+func (c *Client) DomainList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDomainListRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -1478,8 +1478,8 @@ func NewBlockingSetRequestWithBody(server string, contentType string, body io.Re
 	return req, nil
 }
 
-// NewDomainsListRequest constructs an http.Request for the DomainsList method
-func NewDomainsListRequest(server string) (*http.Request, error) {
+// NewDomainListRequest constructs an http.Request for the DomainList method
+func NewDomainListRequest(server string) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -2034,12 +2034,12 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /dns/blocking (the `BlockingSet` operationId).
 	BlockingSetWithResponse(ctx context.Context, body BlockingSetJSONRequestBody, reqEditors ...RequestEditorFn) (*BlockingSetResponseDto, error)
 
-	// DomainsListWithResponse List all domains
+	// DomainListWithResponse List all domains
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /domains (the `DomainsList` operationId).
-	DomainsListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*DomainsListResponseDto, error)
+	// Corresponds with GET /domains (the `DomainList` operationId).
+	DomainListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*DomainListResponseDto, error)
 
 	// DomainCreateWithBodyWithResponse Create domain
 	//
@@ -2730,7 +2730,7 @@ func (r BlockingSetResponseDto) ContentType() string {
 	return ""
 }
 
-type DomainsListResponseDto struct {
+type DomainListResponseDto struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -2740,22 +2740,22 @@ type DomainsListResponseDto struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r DomainsListResponseDto) GetJSON200() *DomainListResponseObject {
+func (r DomainListResponseDto) GetJSON200() *DomainListResponseObject {
 	return r.JSON200
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DomainsListResponseDto) GetJSON401() *ErrorResponseObject {
+func (r DomainListResponseDto) GetJSON401() *ErrorResponseObject {
 	return r.JSON401
 }
 
 // GetBody returns the raw response body bytes
-func (r DomainsListResponseDto) GetBody() []byte {
+func (r DomainListResponseDto) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DomainsListResponseDto) Status() string {
+func (r DomainListResponseDto) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -2763,7 +2763,7 @@ func (r DomainsListResponseDto) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DomainsListResponseDto) StatusCode() int {
+func (r DomainListResponseDto) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -2771,7 +2771,7 @@ func (r DomainsListResponseDto) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DomainsListResponseDto) ContentType() string {
+func (r DomainListResponseDto) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -3450,17 +3450,17 @@ func (c *ClientWithResponses) BlockingSetWithResponse(ctx context.Context, body 
 	return ParseBlockingSetResponseDto(rsp)
 }
 
-// DomainsListWithResponse List all domains
+// DomainListWithResponse List all domains
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /domains (the `DomainsList` operationId).
-func (c *ClientWithResponses) DomainsListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*DomainsListResponseDto, error) {
-	rsp, err := c.DomainsList(ctx, reqEditors...)
+// Corresponds with GET /domains (the `DomainList` operationId).
+func (c *ClientWithResponses) DomainListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*DomainListResponseDto, error) {
+	rsp, err := c.DomainList(ctx, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDomainsListResponseDto(rsp)
+	return ParseDomainListResponseDto(rsp)
 }
 
 // DomainCreateWithBodyWithResponse Create domain
@@ -4058,15 +4058,15 @@ func ParseBlockingSetResponseDto(rsp *http.Response) (*BlockingSetResponseDto, e
 	return response, nil
 }
 
-// ParseDomainsListResponseDto parses an HTTP response from a DomainsListWithResponse call
-func ParseDomainsListResponseDto(rsp *http.Response) (*DomainsListResponseDto, error) {
+// ParseDomainListResponseDto parses an HTTP response from a DomainListWithResponse call
+func ParseDomainListResponseDto(rsp *http.Response) (*DomainListResponseDto, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DomainsListResponseDto{
+	response := &DomainListResponseDto{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
