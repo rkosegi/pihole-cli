@@ -42,6 +42,9 @@ Notes
 `,
 		Example: `phcli groups delete --group my-group-1`,
 		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
+			if cd.Name == "" {
+				return errors.New("name is required (--group <name>)")
+			}
 			return cd.InitSimple(cmd)
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
