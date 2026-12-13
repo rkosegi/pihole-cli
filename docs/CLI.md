@@ -21,6 +21,7 @@
     - [phcli config set-default-profile](#cmd-phcli-config-set-default-profile)
     - [phcli config view](#cmd-phcli-config-view)
   - [phcli domains](#cmd-phcli-domains)
+    - [phcli domains add](#cmd-phcli-domains-add)
     - [phcli domains delete](#cmd-phcli-domains-delete)
     - [phcli domains list](#cmd-phcli-domains-list)
     - [phcli domains sync](#cmd-phcli-domains-sync)
@@ -650,9 +651,41 @@ Domains management
 ### SEE ALSO
 
 * [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli domains add](#cmd-phcli-domains-add)	 - Add new domain
 * [phcli domains delete](#cmd-phcli-domains-delete)	 - Delete a domain
 * [phcli domains list](#cmd-phcli-domains-list)	 - List domains
 * [phcli domains sync](#cmd-phcli-domains-sync)	 - Sync domains
+
+
+---
+
+<a id="cmd-phcli-domains-add"></a>
+
+## phcli domains add
+
+Add new domain
+
+```
+phcli domains add [flags]
+```
+
+### Options
+
+```
+      --comment string         Comment to put on the domain
+      --config string          Path to the configuration file
+      --domain string          Name of domain to create. REQUIRED
+      --enabled[=true|false]   Whether to mark the domain as enabled (default true)
+      --group-id ints          Group ID to assign new domain to
+  -h, --help[=true|false]      help for add
+      --kind string            Kind of domain.REQUIRED
+      --profile string         Name of connection profile to use
+      --type string            Type of domain.REQUIRED
+```
+
+### SEE ALSO
+
+* [phcli domains](#cmd-phcli-domains)	 - Domains management
 
 
 ---

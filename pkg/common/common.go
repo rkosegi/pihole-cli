@@ -150,9 +150,11 @@ type CliData struct {
 	OtherProfileName string
 	ConfigFile       string
 	Enabled          bool
+	Comment          string
 	Number           int
 	Name             string
 	Delete           bool
+	GroupsIds        []int
 }
 
 // InitSyncData prepares state to perform sync of data, like initialize source and destination API client.
@@ -174,6 +176,14 @@ func (c *CliData) InitSimple(cmd *cobra.Command) (err error) {
 	cu := NewConfigUtil(c.ConfigFile)
 	c.Api, _, _, err = cu.ClientForProfile(c.ProfileName, cmd.ErrOrStderr(), true)
 	return err
+}
+
+func (c *CliData) AddCommentFlag(pf *pflag.FlagSet, usage string) {
+	pf.StringVar(&c.Comment, "comment", c.Comment, usage)
+}
+
+func (c *CliData) AddEnabledFlag(pf *pflag.FlagSet, usage string) {
+	pf.BoolVar(&c.Enabled, "enabled", c.Enabled, usage)
 }
 
 func (c *CliData) AddNameFlag(pf *pflag.FlagSet, name, usage string) {

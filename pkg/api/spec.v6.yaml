@@ -403,7 +403,9 @@ components:
           schema:
             allOf:
               - $ref: '#/components/schemas/domainList'
-              - $ref: '#/components/schemas/processedResult'
+              - properties:
+                  processed:
+                    $ref: '#/components/schemas/processedResult'
     authSuccess:
       description: Auth OK
       content:

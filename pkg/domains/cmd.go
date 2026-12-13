@@ -58,7 +58,7 @@ func (d *domainData) checkIsKindValid(required bool) error {
 		return nil
 	}
 	if !slices.Contains(knownDomainKinds, d.DomainKind) {
-		return fmt.Errorf("unknown domain kind: %s", d.DomainKind)
+		return fmt.Errorf("unknown domain kind: %s, valid kinds are: %v", d.DomainKind, knownDomainKinds)
 	}
 	return nil
 }
@@ -71,7 +71,7 @@ func (d *domainData) checkIsTypeValid(required bool) error {
 		return nil
 	}
 	if !slices.Contains(knownDomainTypes, d.DomainType) {
-		return fmt.Errorf("unknown domain type: %s", d.DomainType)
+		return fmt.Errorf("unknown domain type: %s, valid types are: %v", d.DomainType, knownDomainTypes)
 	}
 	return nil
 }
@@ -85,5 +85,6 @@ func NewCommand() *cobra.Command {
 	cmd.AddCommand(newListCmd())
 	cmd.AddCommand(newSyncCmd())
 	cmd.AddCommand(newDeleteCmd())
+	cmd.AddCommand(newAddCommand())
 	return cmd
 }

@@ -39,7 +39,7 @@
 
 
  - `domain` Domain management
-    - ⛔ `add` - add new domain
+   - ✅ `add` - add new domain
    - 🚧 `list` list all domains
       - filter is not implemented yet
    - 🚧 `sync` synchronize domains between instances

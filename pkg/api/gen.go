@@ -299,9 +299,8 @@ type ClientAddResponseBody = ClientAddResponse
 
 // DomainListResponseObject defines model for domainListResponseObject.
 type DomainListResponseObject struct {
-	Domains *[]DomainDetail  `json:"domains,omitempty" yaml:"domains,omitempty"`
-	Errors  *[]ErrorItemInfo `json:"errors,omitempty" yaml:"errors,omitempty"`
-	Success *[]ItemFragment  `json:"success,omitempty" yaml:"success,omitempty"`
+	Domains   *[]DomainDetail  `json:"domains,omitempty" yaml:"domains,omitempty"`
+	Processed *ProcessedResult `json:"processed,omitempty" yaml:"processed,omitempty"`
 
 	// Took Time in seconds it took to process the request
 	Took *float32 `json:"took,omitempty" yaml:"took,omitempty"`
