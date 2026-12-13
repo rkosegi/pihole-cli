@@ -165,6 +165,26 @@ paths:
         '401':
           $ref: '#/components/responses/unauthorized'
   /groups:
+    post:
+      summary: Add new group
+      operationId: groupAdd
+      requestBody:
+        description: Add group request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/groupAddRequest'
+      responses:
+        '201':
+          description: Group created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/groupAddResponse'
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
     get:
       summary: List all groups
       operationId: groupList
@@ -484,6 +504,22 @@ components:
           type: string
         id:
           type: integer
+    groupAddResponse:
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/groupDetail'
+        processed:
+          $ref: '#/components/schemas/processedResult'
+      required:
+        - groups
+    groupAddRequest:
+      properties:
+        name:
+          type: string
+      required:
+        - name
     processedResult:
       type: object
       properties:

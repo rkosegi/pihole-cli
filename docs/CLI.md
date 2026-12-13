@@ -25,6 +25,7 @@
     - [phcli domains list](#cmd-phcli-domains-list)
     - [phcli domains sync](#cmd-phcli-domains-sync)
   - [phcli group](#cmd-phcli-group)
+    - [phcli group add](#cmd-phcli-group-add)
     - [phcli group delete](#cmd-phcli-group-delete)
     - [phcli group list](#cmd-phcli-group-list)
   - [phcli info](#cmd-phcli-info)
@@ -812,8 +813,35 @@ Group management
 ### SEE ALSO
 
 * [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli group add](#cmd-phcli-group-add)	 - Add new group
 * [phcli group delete](#cmd-phcli-group-delete)	 - Delete group
 * [phcli group list](#cmd-phcli-group-list)	 - List all groups
+
+
+---
+
+<a id="cmd-phcli-group-add"></a>
+
+## phcli group add
+
+Add new group
+
+```
+phcli group add [flags]
+```
+
+### Options
+
+```
+      --config string       Path to the configuration file
+      --group string        Name of group to create. REQUIRED
+  -h, --help[=true|false]   help for add
+      --profile string      Name of connection profile to use
+```
+
+### SEE ALSO
+
+* [phcli group](#cmd-phcli-group)	 - Group management
 
 
 ---

@@ -273,3 +273,7 @@ func DeleteAliases() []string {
 func ListAliases() []string {
 	return []string{"ls"}
 }
+
+func AddAliases() []string {
+	return []string{"new", "create"}
+}

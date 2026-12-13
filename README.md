@@ -49,7 +49,7 @@
 
  - `group` - Group management
    - ✅ `list` list all groups
-   - ⛔ `add` - add new group
+   - ✅ `add` - add new group
    - ✅ `delete` - delete group
    - ⛔ `sync` - synchronize groups between instances
 

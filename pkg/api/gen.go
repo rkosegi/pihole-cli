@@ -184,6 +184,17 @@ type ErrorResponse struct {
 	Took *float32 `json:"took,omitempty" yaml:"took,omitempty"`
 }
 
+// GroupAddRequest defines model for groupAddRequest.
+type GroupAddRequest struct {
+	Name string `json:"name" yaml:"name"`
+}
+
+// GroupAddResponse defines model for groupAddResponse.
+type GroupAddResponse struct {
+	Groups    []GroupDetail    `json:"groups" yaml:"groups"`
+	Processed *ProcessedResult `json:"processed,omitempty" yaml:"processed,omitempty"`
+}
+
 // GroupDetail defines model for groupDetail.
 type GroupDetail struct {
 	Comment      *string `json:"comment,omitempty" yaml:"comment,omitempty"`
@@ -349,6 +360,9 @@ type DomainCreateJSONRequestBody = DomainDetail
 
 // DomainReplaceJSONRequestBody defines body for DomainReplace for application/json ContentType.
 type DomainReplaceJSONRequestBody = DomainDetailUpdatable
+
+// GroupAddJSONRequestBody defines body for GroupAdd for application/json ContentType.
+type GroupAddJSONRequestBody = GroupAddRequest
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -567,6 +581,20 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /groups (the `GroupList` operationId).
 	GroupList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GroupAddWithBody Add new group
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /groups (the `GroupAdd` operationId).
+	GroupAddWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GroupAdd Add new group
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /groups (the `GroupAdd` operationId).
+	GroupAdd(ctx context.Context, body GroupAddJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GroupDelete Delete group
 	//
@@ -958,6 +986,40 @@ func (c *Client) DomainReplace(ctx context.Context, pType Type, kind Kind, name 
 // Corresponds with GET /groups (the `GroupList` operationId).
 func (c *Client) GroupList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGroupListRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GroupAddWithBody Add new group
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /groups (the `GroupAdd` operationId).
+func (c *Client) GroupAddWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGroupAddRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GroupAdd Add new group
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /groups (the `GroupAdd` operationId).
+func (c *Client) GroupAdd(ctx context.Context, body GroupAddJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGroupAddRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1682,6 +1744,46 @@ func NewGroupListRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGroupAddRequest calls the generic GroupAdd builder with application/json body
+func NewGroupAddRequest(server string, body GroupAddJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGroupAddRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewGroupAddRequestWithBody constructs an http.Request for the GroupAdd method, with any body, and a specified content type
+func NewGroupAddRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/groups"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGroupDeleteRequest constructs an http.Request for the GroupDelete method
 func NewGroupDeleteRequest(server string, name Name) (*http.Request, error) {
 	var err error
@@ -1988,6 +2090,20 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /groups (the `GroupList` operationId).
 	GroupListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GroupListResponseDto, error)
+
+	// GroupAddWithBodyWithResponse Add new group
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /groups (the `GroupAdd` operationId).
+	GroupAddWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GroupAddResponseDto, error)
+
+	// GroupAddWithResponse Add new group
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /groups (the `GroupAdd` operationId).
+	GroupAddWithResponse(ctx context.Context, body GroupAddJSONRequestBody, reqEditors ...RequestEditorFn) (*GroupAddResponseDto, error)
 
 	// GroupDeleteWithResponse Delete group
 	//
@@ -2924,6 +3040,61 @@ func (r GroupListResponseDto) ContentType() string {
 	return ""
 }
 
+type GroupAddResponseDto struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *GroupAddResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponseObject
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponseObject
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r GroupAddResponseDto) GetJSON201() *GroupAddResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GroupAddResponseDto) GetJSON400() *ErrorResponseObject {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GroupAddResponseDto) GetJSON401() *ErrorResponseObject {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r GroupAddResponseDto) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GroupAddResponseDto) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GroupAddResponseDto) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GroupAddResponseDto) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GroupDeleteResponseDto struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -3382,6 +3553,32 @@ func (c *ClientWithResponses) GroupListWithResponse(ctx context.Context, reqEdit
 		return nil, err
 	}
 	return ParseGroupListResponseDto(rsp)
+}
+
+// GroupAddWithBodyWithResponse Add new group
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /groups (the `GroupAdd` operationId).
+func (c *ClientWithResponses) GroupAddWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GroupAddResponseDto, error) {
+	rsp, err := c.GroupAddWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGroupAddResponseDto(rsp)
+}
+
+// GroupAddWithResponse Add new group
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /groups (the `GroupAdd` operationId).
+func (c *ClientWithResponses) GroupAddWithResponse(ctx context.Context, body GroupAddJSONRequestBody, reqEditors ...RequestEditorFn) (*GroupAddResponseDto, error) {
+	rsp, err := c.GroupAdd(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGroupAddResponseDto(rsp)
 }
 
 // GroupDeleteWithResponse Delete group
@@ -4071,6 +4268,46 @@ func ParseGroupListResponseDto(rsp *http.Response) (*GroupListResponseDto, error
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponseObject
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGroupAddResponseDto parses an HTTP response from a GroupAddWithResponse call
+func ParseGroupAddResponseDto(rsp *http.Response) (*GroupAddResponseDto, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GroupAddResponseDto{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest GroupAddResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponseObject
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ErrorResponseObject
