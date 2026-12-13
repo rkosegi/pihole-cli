@@ -29,8 +29,9 @@ type clientData struct {
 
 func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "client",
-		Short: "Client management",
+		Use:     "client",
+		Aliases: []string{"clients"},
+		Short:   "Client management",
 	}
 	cmd.AddCommand(newListCmd())
 	cmd.AddCommand(newAddCommand())

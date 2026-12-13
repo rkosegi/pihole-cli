@@ -43,8 +43,9 @@ type groupData struct {
 
 func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "group",
-		Short: "Group management",
+		Use:     "group",
+		Aliases: []string{"groups"},
+		Short:   "Group management",
 	}
 	cmd.AddCommand(newDeleteCmd())
 	cmd.AddCommand(newListCmd())
