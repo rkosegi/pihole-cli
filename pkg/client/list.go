@@ -47,9 +47,7 @@ func newListCmd() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "List all clients",
 		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
-			cu := NewConfigUtil(cd.ConfigFile)
-			cd.Api, _, _, err = cu.ClientForProfile(cd.ProfileName, cmd.ErrOrStderr(), true)
-			return err
+			return cd.InitSimple(cmd)
 		},
 		RunE: func(cmd *cobra.Command, args []string) (err error) {
 			return ListResultHandler[*api.ClientListResponseDto](cmd, cd.Api,

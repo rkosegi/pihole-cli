@@ -33,13 +33,11 @@ func newListCmd() *cobra.Command {
 		Use:     "list",
 		Short:   "List all groups",
 		Aliases: []string{"ls"},
+		PreRunE: func(cmd *cobra.Command, args []string) error {
+			return cd.InitSimple(cmd)
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			cu := NewConfigUtil(cd.ConfigFile)
-			cl, _, _, err := cu.ClientForProfile(cd.ProfileName, cmd.ErrOrStderr(), true)
-			if err != nil {
-				return err
-			}
-			glr, err := cl.GroupListWithResponse(cmd.Context())
+			glr, err := cd.Api.GroupListWithResponse(cmd.Context())
 			if err != nil {
 				return err
 			}

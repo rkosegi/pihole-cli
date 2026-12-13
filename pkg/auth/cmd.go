@@ -35,15 +35,12 @@ func newLoginCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "login",
 		Short: "Login to API with a token",
+		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
+			return cd.InitSimple(cmd)
+		},
 		RunE: func(cmd *cobra.Command, args []string) (err error) {
-			cu := NewConfigUtil(cd.ConfigFile)
-			cl, profName, prof, err := cu.ClientForProfile(cd.ProfileName, cmd.ErrOrStderr(), false)
-			if err != nil {
-				return err
-			}
-
-			aro, err := cl.AuthAddWithResponse(cmd.Context(), api.PasswordRequest{
-				Password: &prof.Token,
+			aro, err := cd.Api.AuthAddWithResponse(cmd.Context(), api.PasswordRequest{
+				Password: &cd.ActiveProfile.Token,
 			})
 			if err != nil {
 				return fmt.Errorf("can't create session: %w", err)
@@ -52,7 +49,7 @@ func newLoginCmd() *cobra.Command {
 				_, _ = fmt.Fprintln(cmd.ErrOrStderr(), *aro.JSON200.Session.Message)
 				sid := *aro.JSON200.Session.Sid
 				var authFile string
-				if authFile, err = AuthFileLocation(profName); err != nil {
+				if authFile, err = AuthFileLocation(cd.ProfileName); err != nil {
 					return err
 				}
 				_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Saving SID to %s\n", authFile)
@@ -76,13 +73,11 @@ func newLogoutCmd() *cobra.Command {
 
 If session is not valid, message is logged, but program exits cleanly.
 `,
+		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
+			return cd.InitSimple(cmd)
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			cu := NewConfigUtil(cd.ConfigFile)
-			cl, _, _, err := cu.ClientForProfile(cd.ProfileName, cmd.ErrOrStderr(), true)
-			if err != nil {
-				return err
-			}
-			adr, err := cl.AuthDeleteWithResponse(cmd.Context())
+			adr, err := cd.Api.AuthDeleteWithResponse(cmd.Context())
 			if err != nil {
 				return err
 			}
@@ -107,13 +102,11 @@ func newStatusCmd() *cobra.Command {
 	cd := &CliData{}
 	cmd := &cobra.Command{
 		Use: "status",
+		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
+			return cd.InitSimple(cmd)
+		},
 		RunE: func(cmd *cobra.Command, args []string) (err error) {
-			cu := NewConfigUtil(cd.ConfigFile)
-			cl, _, _, err := cu.ClientForProfile(cd.ProfileName, cmd.ErrOrStderr(), true)
-			if err != nil {
-				return err
-			}
-			agr, err := cl.AuthGetWithResponse(cmd.Context())
+			agr, err := cd.Api.AuthGetWithResponse(cmd.Context())
 			if err != nil {
 				return err
 			}
@@ -145,13 +138,11 @@ func newListCmd() *cobra.Command {
 		Use:     "list",
 		Short:   "List all sessions",
 		Aliases: []string{"ls"},
+		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
+			return cd.InitSimple(cmd)
+		},
 		RunE: func(cmd *cobra.Command, args []string) (err error) {
-			cu := NewConfigUtil(cd.ConfigFile)
-			cl, _, _, err := cu.ClientForProfile(cd.ProfileName, cmd.ErrOrStderr(), true)
-			if err != nil {
-				return err
-			}
-			l, err := cl.AuthListSessionsWithResponse(cmd.Context())
+			l, err := cd.Api.AuthListSessionsWithResponse(cmd.Context())
 			if err != nil {
 				return err
 			}
@@ -201,17 +192,15 @@ func newDeleteCmd() *cobra.Command {
 		Use:   "delete",
 		Short: "Delete authenticated session by ID",
 		Args:  cobra.ExactArgs(1),
+		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
+			return cd.InitSimple(cmd)
+		},
 		RunE: func(cmd *cobra.Command, args []string) (err error) {
-			cu := NewConfigUtil(cd.ConfigFile)
-			cl, _, _, err := cu.ClientForProfile(cd.ProfileName, cmd.ErrOrStderr(), true)
-			if err != nil {
-				return err
-			}
 			sessionId, err := strconv.ParseUint(args[0], 10, 32)
 			if err != nil {
 				return err
 			}
-			l, err := cl.AuthDeleteSessionWithResponse(cmd.Context(), api.Id(sessionId))
+			l, err := cd.Api.AuthDeleteSessionWithResponse(cmd.Context(), api.Id(sessionId))
 			if err != nil {
 				return err
 			}

@@ -29,9 +29,7 @@ func newVersionCmd() *cobra.Command {
 		Short:      "Print the version of remote instance",
 		SuggestFor: []string{"version"},
 		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
-			cu := NewConfigUtil(dd.ConfigFile)
-			dd.Api, _, _, err = cu.ClientForProfile(dd.ProfileName, cmd.ErrOrStderr(), true)
-			return err
+			return dd.InitSimple(cmd)
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			vi, err := dd.Api.InfoGetVersionWithResponse(cmd.Context())

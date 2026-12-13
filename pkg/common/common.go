@@ -69,12 +69,20 @@ func AuthFileLocation(profile string) (string, error) {
 	return gcc.GetRuntimeFilePath("phcli", fmt.Sprintf("auth-token-%s.txt", profile))
 }
 
-func NewClient(url string, opts ...api.ClientOption) (api.ClientWithResponsesInterface, error) {
+func NewClientWithResponses(url string, opts ...api.ClientOption) (api.ClientWithResponsesInterface, error) {
 	opts = append(opts, api.WithRequestEditorFn(func(ctx context.Context, req *http.Request) error {
 		req.Header.Set("User-Agent", "Pi-Hole CLI/"+internal.Version)
 		return nil
 	}))
 	return api.NewClientWithResponses(url, opts...)
+}
+
+func NewClient(url string, opts ...api.ClientOption) (*api.Client, error) {
+	opts = append(opts, api.WithRequestEditorFn(func(ctx context.Context, req *http.Request) error {
+		req.Header.Set("User-Agent", "Pi-Hole CLI/"+internal.Version)
+		return nil
+	}))
+	return api.NewClient(url, opts...)
 }
 
 func SafeStrPtrDerefOr(str *string, def string) string {
@@ -145,8 +153,10 @@ type CliData struct {
 	Cfg              ConfigUtil
 	Api              api.ClientWithResponsesInterface
 	OtherApi         api.ClientWithResponsesInterface
+	Client           *api.Client
 	Dry              bool
 	ProfileName      string
+	ActiveProfile    *api.Profile
 	OtherProfileName string
 	ConfigFile       string
 	Enabled          bool
@@ -163,10 +173,10 @@ func (c *CliData) InitSyncData(cmd *cobra.Command) (err error) {
 		return fmt.Errorf("--to-profile is required")
 	}
 	c.Cfg = NewConfigUtil(c.ConfigFile)
-	if c.Api, _, _, err = c.Cfg.ClientForProfile(c.ProfileName, cmd.ErrOrStderr(), true); err != nil {
+	if c.Api, _, _, _, err = c.Cfg.ClientForProfile(c.ProfileName, cmd.ErrOrStderr(), true); err != nil {
 		return err
 	}
-	if c.OtherApi, _, _, err = c.Cfg.ClientForProfile(c.OtherProfileName, cmd.ErrOrStderr(), true); err != nil {
+	if c.OtherApi, _, _, _, err = c.Cfg.ClientForProfile(c.OtherProfileName, cmd.ErrOrStderr(), true); err != nil {
 		return err
 	}
 	return nil
@@ -174,7 +184,7 @@ func (c *CliData) InitSyncData(cmd *cobra.Command) (err error) {
 
 func (c *CliData) InitSimple(cmd *cobra.Command) (err error) {
 	cu := NewConfigUtil(c.ConfigFile)
-	c.Api, _, _, err = cu.ClientForProfile(c.ProfileName, cmd.ErrOrStderr(), true)
+	c.Api, c.Client, c.ProfileName, c.ActiveProfile, err = cu.ClientForProfile(c.ProfileName, cmd.ErrOrStderr(), true)
 	return err
 }
 

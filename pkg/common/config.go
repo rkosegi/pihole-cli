@@ -67,7 +67,7 @@ type ConfigUtil interface {
 	// Successful save will invalidate internal copy of configuration.
 	Save(*api.Config) error
 
-	ClientForProfile(name string, logSink io.Writer, readSID bool) (api.ClientWithResponsesInterface, string, *api.Profile, error)
+	ClientForProfile(name string, logSink io.Writer, readSID bool) (api.ClientWithResponsesInterface, *api.Client, string, *api.Profile, error)
 }
 
 func NewConfigUtil(userConfigLocation string) ConfigUtil {
@@ -82,38 +82,42 @@ type configUtilImpl struct {
 	userConfigLocation string
 }
 
-func (c *configUtilImpl) ClientForProfile(name string, logSink io.Writer, readSID bool) (api.ClientWithResponsesInterface, string, *api.Profile, error) {
+func (c *configUtilImpl) ClientForProfile(name string, logSink io.Writer, readSID bool) (api.ClientWithResponsesInterface, *api.Client, string, *api.Profile, error) {
 	var err error
 	var prof *api.Profile
 	prof, name, err = c.GetProfile(name)
 	if err != nil {
-		return nil, "", nil, err
+		return nil, nil, "", nil, err
 	}
 	if prof == nil {
-		return nil, "", nil, fmt.Errorf("profile not found: %s", name)
+		return nil, nil, "", nil, fmt.Errorf("profile not found: %s", name)
 	}
 	hc, err := HttpClientForProfile(prof)
 	if err != nil {
-		return nil, "", nil, err
+		return nil, nil, "", nil, err
 	}
 	var opts []api.ClientOption
 	opts = append(opts, api.WithHTTPClient(hc))
 	if readSID {
 		var authFile string
 		if authFile, err = AuthFileLocation(name); err != nil {
-			return nil, "", nil, err
+			return nil, nil, "", nil, err
 		}
 		if logSink != nil {
 			_, _ = fmt.Fprintf(logSink, "Loading SID from %s\n", authFile)
 		}
 		sid := ""
 		if sid, err = LoadSid(authFile); err != nil {
-			return nil, "", nil, err
+			return nil, nil, "", nil, err
 		}
 		opts = append(opts, SIDAuthOpt(sid))
 	}
 	cl, err := NewClient(prof.Url, opts...)
-	return cl, name, prof, err
+	if err != nil {
+		return nil, nil, "", nil, err
+	}
+	clr, err := NewClientWithResponses(prof.Url, opts...)
+	return clr, cl, name, prof, err
 }
 
 func (c *configUtilImpl) Load() (*api.Config, error) {

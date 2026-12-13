@@ -36,14 +36,9 @@ func newAddCommand() *cobra.Command {
 			if cd.Name == "" {
 				return errors.New("name is required (--name <name>)")
 			}
-			return nil
+			return cd.InitSimple(cmd)
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			cu := NewConfigUtil(cd.ConfigFile)
-			cl, _, _, err := cu.ClientForProfile(cd.ProfileName, cmd.ErrOrStderr(), true)
-			if err != nil {
-				return err
-			}
 			req := api.ClientAddJSONRequestBody{
 				Client: cd.Name,
 			}
@@ -53,7 +48,7 @@ func newAddCommand() *cobra.Command {
 			if cd.Comment != "" {
 				req.Comment = &cd.Comment
 			}
-			caro, err := cl.ClientAddWithResponse(cmd.Context(), req)
+			caro, err := cd.Api.ClientAddWithResponse(cmd.Context(), req)
 			if err != nil {
 				return err
 			}

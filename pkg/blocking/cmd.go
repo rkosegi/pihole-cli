@@ -31,13 +31,11 @@ func newGetCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "get",
 		Short: "Get a DNS blocking status",
+		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
+			return cd.InitSimple(cmd)
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			cu := NewConfigUtil(cd.ConfigFile)
-			cl, _, _, err := cu.ClientForProfile(cd.ProfileName, cmd.ErrOrStderr(), true)
-			if err != nil {
-				return err
-			}
-			bro, err := cl.BlockingGetWithResponse(cmd.Context())
+			bro, err := cd.Api.BlockingGetWithResponse(cmd.Context())
 			if err != nil {
 				return err
 			}
@@ -58,19 +56,17 @@ func newSetCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "set",
 		Short: "Set a DNS blocking status",
+		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
+			return cd.InitSimple(cmd)
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			cu := NewConfigUtil(cd.ConfigFile)
-			cl, _, _, err := cu.ClientForProfile(cd.ProfileName, cmd.ErrOrStderr(), true)
-			if err != nil {
-				return err
-			}
 			req := api.DnsBlockingRequest{
 				Blocking: cd.Enabled,
 			}
 			if cd.Number > 0 {
 				req.Timer = new(float32(cd.Number))
 			}
-			bro, err := cl.BlockingSetWithResponse(cmd.Context(), req)
+			bro, err := cd.Api.BlockingSetWithResponse(cmd.Context(), req)
 			if err != nil {
 				return err
 			}
