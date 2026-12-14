@@ -33,6 +33,7 @@
     - [phcli info version](#cmd-phcli-info-version)
   - [phcli maintenance](#cmd-phcli-maintenance)
     - [phcli maintenance export](#cmd-phcli-maintenance-export)
+  - [phcli raw](#cmd-phcli-raw)
   - [phcli version](#cmd-phcli-version)
 
 <a id="cmd-phcli"></a>
@@ -57,6 +58,7 @@ Manage Pi-hole instance from command line
 * [phcli group](#cmd-phcli-group)	 - Group management
 * [phcli info](#cmd-phcli-info)	 - Print info about remote instance
 * [phcli maintenance](#cmd-phcli-maintenance)	 - Manage operations
+* [phcli raw](#cmd-phcli-raw)	 - Send raw request to API
 * [phcli version](#cmd-phcli-version)	 - Print the version of this tool
 
 
@@ -1065,6 +1067,65 @@ phcli maintenance export --groups
 ### SEE ALSO
 
 * [phcli maintenance](#cmd-phcli-maintenance)	 - Manage operations
+
+
+---
+
+<a id="cmd-phcli-raw"></a>
+
+## phcli raw
+
+Send raw request to API
+
+### Synopsis
+
+Send authenticated raw request to API.
+
+This can be useful to trigger endpoints that are not implemented by this tool.
+Also this command can use content of JSON file as a request body content.
+
+Notes:
+
+  - ℹ️ Only  methods GET, POST, PUT, DELETE are allowed.
+
+  - ℹ️ File content is only considered when using POST or PUT method.
+
+  - ⚠️ File format is assumed to be JSON and is send as-is without any change,
+
+
+```
+phcli raw [flags]
+```
+
+### Examples
+
+```
+
+# Create client from a json file
+phcli raw --file client.json --method POST --url clients
+
+# Delete client 192.168.1.10
+phcli raw --method DELETE --url clients/192.168.1.10
+
+# Pretty print all lists (using yq)
+phcli raw --method GET --url lists | yq -ojson -P '.lists'
+
+```
+
+### Options
+
+```
+      --config string       Path to the configuration file
+      --file string         File to send. Only valid when method is POST or PUT
+  -h, --help[=true|false]   help for raw
+      --method string       HTTP method to use (default "GET")
+      --profile string      Name of connection profile to use
+      --url string          Request URL suffix. REQUIRED
+```
+
+### SEE ALSO
+
+* [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
 
 
 ---

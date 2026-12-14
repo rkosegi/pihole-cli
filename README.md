@@ -73,10 +73,7 @@
 
 
  - `raw` - Send arbitrary request to instance
-   - ⛔ get send GET request and display response
-   - ⛔ delete send DELETE request
-   - ⛔ put send PUT request and display response
-   - ⛔ post send POST request and display response
+   - ✅ GET/POST/PUT/DELETE
 
 
  - `version`
