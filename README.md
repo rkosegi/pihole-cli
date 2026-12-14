@@ -1,6 +1,12 @@
 # Pi-hole CLI
 
+_🚧 work is still in progress_
 
+This is CLI tool for [Pi-hole](https://github.com/pi-hole/pi-hole).
+When compared to vanilla `pihole` CLI, this one is supposed to be run remotely.
+It uses REST API to interact with Pi-hole instance. Also, it was designed to work with multiple instances at once, i.e. to synchronize content between instances etc.
+
+See generated CLI documentation [here](https://rkosegi.github.io/pihole-cli/docs/CLI)
 
 ### Implementation status
 
