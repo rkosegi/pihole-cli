@@ -23,7 +23,7 @@ require (
 	github.com/rkosegi/go-cli-commons v0.0.0-20261212074701-b9dd210a1f4e
 	github.com/rkosegi/go-korek v1.0.0-rc1.0.20261208095450-4857e13d8fca
 	github.com/rkosegi/yaml-toolkit v1.0.70
-	github.com/samber/lo v1.38.1-0.20261206181053-9996d8ff5bfc
+	github.com/samber/lo v1.53.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 )
