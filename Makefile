@@ -59,7 +59,7 @@ download-specs: prepare
 	cd .cache && yq -i 'del(.. | select(has("examples")).examples)' specs/merged.yaml
 
 gen:
-	go generate -v ./pkg/api/...
+	go generate -v ./pkg/api/api.go
 
 docs:
 	go run ./tools/docgen/
