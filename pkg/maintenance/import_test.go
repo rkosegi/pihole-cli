@@ -32,6 +32,7 @@ import (
 	"github.com/rkosegi/pihole-cli/pkg/api"
 	"github.com/rkosegi/pihole-cli/pkg/common"
 	"github.com/rkosegi/yaml-toolkit/dom"
+	"github.com/samber/lo"
 )
 
 // fakePihole is minimal in-memory Pi-hole API, which records all write requests.
@@ -41,6 +42,8 @@ type fakePihole struct {
 	domains []api.DomainDetail
 	nextId  int
 	writes  []string
+	// name of group, whose deletion fails
+	failDelete string
 }
 
 func (f *fakePihole) handler(t *testing.T) http.Handler {
@@ -93,6 +96,30 @@ func (f *fakePihole) handler(t *testing.T) http.Handler {
 		record(r)
 		writeJson(w, http.StatusOK, api.DomainListResponseObject{})
 	})
+	mux.HandleFunc("DELETE /clients/{name}", func(w http.ResponseWriter, r *http.Request) {
+		record(r)
+		n := len(f.clients)
+		f.clients = slices.DeleteFunc(f.clients, func(c api.ClientDetail) bool { return c.Client == r.PathValue("name") })
+		w.WriteHeader(lo.Ternary(n == len(f.clients), http.StatusNotFound, http.StatusNoContent))
+	})
+	mux.HandleFunc("DELETE /domains/{type}/{kind}/{name}", func(w http.ResponseWriter, r *http.Request) {
+		record(r)
+		n := len(f.domains)
+		f.domains = slices.DeleteFunc(f.domains, func(d api.DomainDetail) bool {
+			return d.Type == r.PathValue("type") && d.Kind == r.PathValue("kind") && d.Domain == r.PathValue("name")
+		})
+		w.WriteHeader(lo.Ternary(n == len(f.domains), http.StatusNotFound, http.StatusNoContent))
+	})
+	mux.HandleFunc("DELETE /groups/{name}", func(w http.ResponseWriter, r *http.Request) {
+		record(r)
+		if r.PathValue("name") == f.failDelete {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		n := len(f.groups)
+		f.groups = slices.DeleteFunc(f.groups, func(g api.GroupDetail) bool { return *g.Name == r.PathValue("name") })
+		w.WriteHeader(lo.Ternary(n == len(f.groups), http.StatusNotFound, http.StatusNoContent))
+	})
 	return mux
 }
 
@@ -125,14 +152,18 @@ func newFixture() (*fakePihole, *backupContainer) {
 	return f, o
 }
 
-func runImport(t *testing.T, f *fakePihole, o *backupContainer, dry, replace bool) error {
+func newRunner(t *testing.T, f *fakePihole, dry bool) opRunner {
 	srv := httptest.NewServer(f.handler(t))
 	t.Cleanup(srv.Close)
 	cl, err := common.NewClientWithResponses(srv.URL)
 	if err != nil {
 		t.Fatal(err)
 	}
-	im := &importer{ctx: context.Background(), api: cl, out: io.Discard, dry: dry, replace: replace}
+	return opRunner{ctx: context.Background(), api: cl, out: io.Discard, dry: dry}
+}
+
+func runImport(t *testing.T, f *fakePihole, o *backupContainer, dry, replace bool) error {
+	im := &importer{opRunner: newRunner(t, f, dry), replace: replace}
 	return im.run(o, o.Groups)
 }
 

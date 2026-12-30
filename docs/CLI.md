@@ -33,6 +33,7 @@
   - [phcli info](#cmd-phcli-info)
     - [phcli info version](#cmd-phcli-info-version)
   - [phcli maintenance](#cmd-phcli-maintenance)
+    - [phcli maintenance clear](#cmd-phcli-maintenance-clear)
     - [phcli maintenance export](#cmd-phcli-maintenance-export)
     - [phcli maintenance import](#cmd-phcli-maintenance-import)
   - [phcli raw](#cmd-phcli-raw)
@@ -1076,8 +1077,75 @@ Manage operations
 ### SEE ALSO
 
 * [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
+* [phcli maintenance clear](#cmd-phcli-maintenance-clear)	 - Delete all objects
 * [phcli maintenance export](#cmd-phcli-maintenance-export)	 - Export objects
 * [phcli maintenance import](#cmd-phcli-maintenance-import)	 - Import objects
+
+
+---
+
+<a id="cmd-phcli-maintenance-clear"></a>
+
+## phcli maintenance clear
+
+Delete all objects
+
+### Synopsis
+
+Delete all objects of specified types from running instance.
+
+Those might include following:
+
+	- client - can be enabled with --clients
+	- domain - can be enabled with --domains
+	- group - can be enabled with --groups
+
+Objects types are not included by default, each of them must be explicitly mentioned or
+all object types can be enabled at once using --all flag.
+
+Notes:
+
+  - ⚠️  This operation can't be undone, consider taking backup first using "phcli maintenance export --all".
+  - ℹ️  Built-in "Default" group (ID 0) is never deleted.
+  - ℹ️  Groups are deleted last, after clients and domains.
+  - ℹ️  Object that is already gone (status code 404) is not considered as error.
+
+
+```
+phcli maintenance clear [flags]
+```
+
+### Examples
+
+```
+
+# Show what would be deleted, without doing any change
+phcli maintenance clear --all --dry-run
+
+# Delete all clients, domains and groups (except for "Default")
+phcli maintenance clear --all
+
+# Delete only domains
+phcli maintenance clear --domains
+
+```
+
+### Options
+
+```
+      --all[=true|false]       Delete objects of all types
+      --clients[=true|false]   Delete all clients
+      --config string          Path to the configuration file
+      --domains[=true|false]   Delete all domains
+      --dry-run[=true|false]   Don't actually do anything, only print what would happen
+      --groups[=true|false]    Delete all groups, except for default one
+  -h, --help[=true|false]      help for clear
+      --profile string         Name of connection profile to use
+```
+
+### SEE ALSO
+
+* [phcli maintenance](#cmd-phcli-maintenance)	 - Manage operations
 
 
 ---
