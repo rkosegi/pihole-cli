@@ -19,10 +19,12 @@ package client
 import (
 	"fmt"
 	"net/http"
+	"slices"
 
 	korek "github.com/rkosegi/go-korek"
 	"github.com/rkosegi/pihole-cli/pkg/api"
 	. "github.com/rkosegi/pihole-cli/pkg/common"
+	"github.com/samber/lo"
 	"github.com/spf13/cobra"
 )
 
@@ -31,7 +33,14 @@ func newSyncCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "sync",
 		Short: "Sync clients",
-		Long:  `Sync clients between 2 instances.`,
+		Long: `Sync clients between 2 instances.
+
+Notes:
+
+  - ℹ️  Group membership is synchronized as well. Since group IDs are instance-specific,
+       groups are matched by name. All referenced groups must exist on target instance,
+       use "phcli group sync" to synchronize them first.
+`,
 		PreRunE: func(cmd *cobra.Command, args []string) (err error) {
 			return cd.InitSyncData(cmd)
 		},
@@ -51,24 +60,43 @@ func newSyncCommand() *cobra.Command {
 			if right.StatusCode() != http.StatusOK {
 				return ExitError(right.Status(), ExitCodeUnauthorized)
 			}
-			// TODO group membership is ignored for now
+			// group IDs are instance-specific, translate them into IDs of target instance
+			gm, err := NewGroupMapper(cmd.Context(), cd.Api, cd.OtherApi)
+			if err != nil {
+				return err
+			}
+			src := slices.Clone(lo.FromPtr(left.JSON200.Clients))
+			for i := range src {
+				if src[i].Groups != nil {
+					src[i].Groups = new(gm.Translate(*src[i].Groups))
+				}
+			}
+			if err = gm.Err(cd.OtherProfileName); err != nil {
+				cmd.SilenceUsage = true
+				return err
+			}
+
 			same, changed, missing, extra := korek.ForHybridSlices(func(l, r api.ClientDetail) bool {
 				return l.Client == r.Client
 			}, func(l api.ClientDetail, r api.ClientDetail) bool {
-				return AreStrPtrSame(l.Name, r.Name) && AreStrPtrSame(l.Comment, r.Comment)
-			}).Diff(*left.JSON200.Clients, *right.JSON200.Clients)
+				return AreStrPtrSame(l.Name, r.Name) && AreStrPtrSame(l.Comment, r.Comment) &&
+					// source without group info (nil) is not considered as change
+					(l.Groups == nil || slices.Equal(*l.Groups, NormalizeGroupIds(lo.FromPtr(r.Groups))))
+			}).Diff(src, lo.FromPtr(right.JSON200.Clients))
 
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Same    : %d\n", len(same))
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Changed : %d\n", len(changed))
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Missing : %d\n", len(missing))
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Extra   : %d\n", len(extra))
 
-			res := "✅"
+			var res string
 			for _, changeOne := range changed {
+				res = "✅"
 				_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Replacing client %s ...", changeOne.Client)
 				if !cd.Dry {
 					dur, err := cd.OtherApi.ClientReplaceWithResponse(cmd.Context(), changeOne.Client, api.ClientDetailUpdatable{
 						Comment: changeOne.Comment,
+						Groups:  changeOne.Groups,
 					})
 					if err != nil {
 						return err
@@ -96,12 +124,13 @@ func newSyncCommand() *cobra.Command {
 				}
 			}
 			for _, addOne := range missing {
+				res = "✅"
 				_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Adding client %s ...", addOne.Client)
 				if !cd.Dry {
-					res = "✅"
 					dcr, err := cd.OtherApi.ClientAddWithResponse(cmd.Context(), api.ClientAddRequest{
 						Client:  addOne.Client,
 						Comment: addOne.Comment,
+						Groups:  addOne.Groups,
 					})
 					if err != nil {
 						return err

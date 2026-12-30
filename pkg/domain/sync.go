@@ -19,10 +19,12 @@ package domain
 import (
 	"fmt"
 	"net/http"
+	"slices"
 
 	korek "github.com/rkosegi/go-korek"
 	"github.com/rkosegi/pihole-cli/pkg/api"
 	. "github.com/rkosegi/pihole-cli/pkg/common"
+	"github.com/samber/lo"
 	"github.com/spf13/cobra"
 )
 
@@ -35,7 +37,9 @@ func newSyncCmd() *cobra.Command {
 
 Notes:
 
-  - ⚠️  Synchronisation of groups is not supported yet.
+  - ℹ️  Group membership is synchronized as well. Since group IDs are instance-specific,
+       groups are matched by name. All referenced groups must exist on target instance,
+       use "phcli group sync" to synchronize them first.
   - ℹ️  If --type is omitted, all domain types are considered.
   - ℹ️  If --kind is omitted, all domain kinds are considered.
 `,
@@ -74,8 +78,19 @@ phcli domains sync --to-profile another-pihole --delete
 			if rightDomains.StatusCode() != http.StatusOK {
 				return ExitError(rightDomains.Status(), ExitCodeUnauthorized)
 			}
-			// TODO: fetch groups if necessary, to update group IDs as well
-			// maybe only when there are non-zero group IDs references among all the domains
+			// group IDs are instance-specific, translate them into IDs of target instance
+			gm, err := NewGroupMapper(cmd.Context(), dd.Api, dd.OtherApi)
+			if err != nil {
+				return err
+			}
+			src := slices.Clone(lo.FromPtr(leftDomains.JSON200.Domains))
+			for i := range src {
+				src[i].Groups = gm.Translate(src[i].Groups)
+			}
+			if err = gm.Err(dd.OtherProfileName); err != nil {
+				cmd.SilenceUsage = true
+				return err
+			}
 
 			same, changed, missing, extra := korek.ForHybridSlices(func(left, right api.DomainDetail) bool {
 				// domain is externally visible identity key
@@ -83,16 +98,18 @@ phcli domains sync --to-profile another-pihole --delete
 			}, func(left api.DomainDetail, right api.DomainDetail) bool {
 				return left.Enabled == right.Enabled && left.Domain == right.Domain &&
 					left.Kind == right.Kind && left.Type == right.Type &&
-					AreStrPtrSame(left.Comment, right.Comment)
-			}).Diff(*leftDomains.JSON200.Domains, *rightDomains.JSON200.Domains)
+					AreStrPtrSame(left.Comment, right.Comment) &&
+					slices.Equal(left.Groups, NormalizeGroupIds(right.Groups))
+			}).Diff(src, lo.FromPtr(rightDomains.JSON200.Domains))
 
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Same    : %d\n", len(same))
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Changed : %d\n", len(changed))
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Missing : %d\n", len(missing))
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Extra   : %d\n", len(extra))
 
-			res := "✅"
+			var res string
 			for _, changeOne := range changed {
+				res = "✅"
 				_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Replacing domain %s ...", changeOne.Domain)
 				if !dd.Dry {
 					dur, err := dd.OtherApi.DomainReplaceWithResponse(cmd.Context(), api.Type(changeOne.Type),
@@ -130,9 +147,9 @@ phcli domains sync --to-profile another-pihole --delete
 				}
 			}
 			for _, addOne := range missing {
+				res = "✅"
 				_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Adding domain %s ...", addOne.Domain)
 				if !dd.Dry {
-					res = "✅"
 					dcr, err := dd.OtherApi.DomainCreateWithResponse(cmd.Context(), api.Type(addOne.Type),
 						api.Kind(addOne.Kind), addOne)
 					if err != nil {

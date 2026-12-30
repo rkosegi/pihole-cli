@@ -33,8 +33,7 @@ See generated CLI documentation [here](https://rkosegi.github.io/pihole-cli/docs
    - ✅ `add` add new client
    - ✅ `delete` delete existing client
    - ✅ `list` list all clients
-   - 🚧 `sync` synchronize clients between instances
-      - in progress, groups are ignored for now
+   - ✅ `sync` synchronize clients between instances
 
 
  - `config` CLI configuration
@@ -49,7 +48,7 @@ See generated CLI documentation [here](https://rkosegi.github.io/pihole-cli/docs
    - 🚧 `list` list all domains
       - filter is not implemented yet
    - 🚧 `sync` synchronize domains between instances
-     - in progress, groups are ignored for now
+     - `--type` and `--kind` filters are not applied yet
    - ✅ `delete` delete existing domain
 
 
