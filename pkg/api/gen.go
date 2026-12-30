@@ -186,7 +186,9 @@ type ErrorResponse struct {
 
 // GroupAddRequest defines model for groupAddRequest.
 type GroupAddRequest struct {
-	Name string `json:"name" yaml:"name"`
+	Comment *string `json:"comment,omitempty" yaml:"comment,omitempty"`
+	Enabled *bool   `json:"enabled,omitempty" yaml:"enabled,omitempty"`
+	Name    string  `json:"name" yaml:"name"`
 }
 
 // GroupAddResponse defines model for groupAddResponse.
@@ -203,6 +205,13 @@ type GroupDetail struct {
 	Enabled      *bool   `json:"enabled,omitempty" yaml:"enabled,omitempty"`
 	Id           *int    `json:"id,omitempty" yaml:"id,omitempty"`
 	Name         *string `json:"name,omitempty" yaml:"name,omitempty"`
+}
+
+// GroupDetailUpdatable Properties of group that can be updated
+type GroupDetailUpdatable struct {
+	Comment *string `json:"comment,omitempty" yaml:"comment,omitempty"`
+	Enabled *bool   `json:"enabled,omitempty" yaml:"enabled,omitempty"`
+	Name    string  `json:"name" yaml:"name"`
 }
 
 // GroupList defines model for groupList.
@@ -362,6 +371,9 @@ type DomainReplaceJSONRequestBody = DomainDetailUpdatable
 
 // GroupAddJSONRequestBody defines body for GroupAdd for application/json ContentType.
 type GroupAddJSONRequestBody = GroupAddRequest
+
+// GroupReplaceJSONRequestBody defines body for GroupReplace for application/json ContentType.
+type GroupReplaceJSONRequestBody = GroupDetailUpdatable
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -604,6 +616,26 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /groups/{name} (the `GroupGetByName` operationId).
 	GroupGetByName(ctx context.Context, name Name, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GroupReplaceWithBody Replace group in place
+	//
+	// All properties are replaced, so comment and enabled flag must be always provided.
+	// By specifying a different name, the group will be renamed.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /groups/{name} (the `GroupReplace` operationId).
+	GroupReplaceWithBody(ctx context.Context, name Name, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GroupReplace Replace group in place
+	//
+	// All properties are replaced, so comment and enabled flag must be always provided.
+	// By specifying a different name, the group will be renamed.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /groups/{name} (the `GroupReplace` operationId).
+	GroupReplace(ctx context.Context, name Name, body GroupReplaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// InfoGetVersion Get version of individual Pi-hole components
 	//
@@ -1049,6 +1081,46 @@ func (c *Client) GroupDelete(ctx context.Context, name Name, reqEditors ...Reque
 // Corresponds with GET /groups/{name} (the `GroupGetByName` operationId).
 func (c *Client) GroupGetByName(ctx context.Context, name Name, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGroupGetByNameRequest(c.Server, name)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GroupReplaceWithBody Replace group in place
+//
+// All properties are replaced, so comment and enabled flag must be always provided.
+// By specifying a different name, the group will be renamed.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /groups/{name} (the `GroupReplace` operationId).
+func (c *Client) GroupReplaceWithBody(ctx context.Context, name Name, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGroupReplaceRequestWithBody(c.Server, name, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GroupReplace Replace group in place
+//
+// All properties are replaced, so comment and enabled flag must be always provided.
+// By specifying a different name, the group will be renamed.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /groups/{name} (the `GroupReplace` operationId).
+func (c *Client) GroupReplace(ctx context.Context, name Name, body GroupReplaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGroupReplaceRequest(c.Server, name, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1851,6 +1923,53 @@ func NewGroupGetByNameRequest(server string, name Name) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGroupReplaceRequest calls the generic GroupReplace builder with application/json body
+func NewGroupReplaceRequest(server string, name Name, body GroupReplaceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewGroupReplaceRequestWithBody(server, name, "application/json", bodyReader)
+}
+
+// NewGroupReplaceRequestWithBody constructs an http.Request for the GroupReplace method, with any body, and a specified content type
+func NewGroupReplaceRequestWithBody(server string, name Name, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/groups/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewInfoGetVersionRequest constructs an http.Request for the InfoGetVersion method
 func NewInfoGetVersionRequest(server string) (*http.Request, error) {
 	var err error
@@ -2117,6 +2236,26 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /groups/{name} (the `GroupGetByName` operationId).
 	GroupGetByNameWithResponse(ctx context.Context, name Name, reqEditors ...RequestEditorFn) (*GroupGetByNameResponseDto, error)
+
+	// GroupReplaceWithBodyWithResponse Replace group in place
+	//
+	// All properties are replaced, so comment and enabled flag must be always provided.
+	// By specifying a different name, the group will be renamed.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /groups/{name} (the `GroupReplace` operationId).
+	GroupReplaceWithBodyWithResponse(ctx context.Context, name Name, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GroupReplaceResponseDto, error)
+
+	// GroupReplaceWithResponse Replace group in place
+	//
+	// All properties are replaced, so comment and enabled flag must be always provided.
+	// By specifying a different name, the group will be renamed.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /groups/{name} (the `GroupReplace` operationId).
+	GroupReplaceWithResponse(ctx context.Context, name Name, body GroupReplaceJSONRequestBody, reqEditors ...RequestEditorFn) (*GroupReplaceResponseDto, error)
 
 	// InfoGetVersionWithResponse Get version of individual Pi-hole components
 	//
@@ -3197,6 +3336,61 @@ func (r GroupGetByNameResponseDto) ContentType() string {
 	return ""
 }
 
+type GroupReplaceResponseDto struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GroupAddResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponseObject
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponseObject
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GroupReplaceResponseDto) GetJSON200() *GroupAddResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GroupReplaceResponseDto) GetJSON400() *ErrorResponseObject {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GroupReplaceResponseDto) GetJSON401() *ErrorResponseObject {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r GroupReplaceResponseDto) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GroupReplaceResponseDto) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GroupReplaceResponseDto) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GroupReplaceResponseDto) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type InfoGetVersionResponseDto struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -3604,6 +3798,38 @@ func (c *ClientWithResponses) GroupGetByNameWithResponse(ctx context.Context, na
 		return nil, err
 	}
 	return ParseGroupGetByNameResponseDto(rsp)
+}
+
+// GroupReplaceWithBodyWithResponse Replace group in place
+//
+// All properties are replaced, so comment and enabled flag must be always provided.
+// By specifying a different name, the group will be renamed.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /groups/{name} (the `GroupReplace` operationId).
+func (c *ClientWithResponses) GroupReplaceWithBodyWithResponse(ctx context.Context, name Name, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GroupReplaceResponseDto, error) {
+	rsp, err := c.GroupReplaceWithBody(ctx, name, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGroupReplaceResponseDto(rsp)
+}
+
+// GroupReplaceWithResponse Replace group in place
+//
+// All properties are replaced, so comment and enabled flag must be always provided.
+// By specifying a different name, the group will be renamed.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /groups/{name} (the `GroupReplace` operationId).
+func (c *ClientWithResponses) GroupReplaceWithResponse(ctx context.Context, name Name, body GroupReplaceJSONRequestBody, reqEditors ...RequestEditorFn) (*GroupReplaceResponseDto, error) {
+	rsp, err := c.GroupReplace(ctx, name, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGroupReplaceResponseDto(rsp)
 }
 
 // InfoGetVersionWithResponse Get version of individual Pi-hole components
@@ -4386,6 +4612,46 @@ func ParseGroupGetByNameResponseDto(rsp *http.Response) (*GroupGetByNameResponse
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest Unauthorized
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGroupReplaceResponseDto parses an HTTP response from a GroupReplaceWithResponse call
+func ParseGroupReplaceResponseDto(rsp *http.Response) (*GroupReplaceResponseDto, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GroupReplaceResponseDto{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GroupAddResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponseObject
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponseObject
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

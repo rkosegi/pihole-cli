@@ -50,5 +50,6 @@ func NewCommand() *cobra.Command {
 	cmd.AddCommand(newDeleteCmd())
 	cmd.AddCommand(newListCmd())
 	cmd.AddCommand(newAddCommand())
+	cmd.AddCommand(newSyncCmd())
 	return cmd
 }
