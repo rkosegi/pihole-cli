@@ -413,6 +413,13 @@ Sync clients
 
 Sync clients between 2 instances.
 
+Notes:
+
+  - ℹ️  Group membership is synchronized as well. Since group IDs are instance-specific,
+       groups are matched by name. All referenced groups must exist on target instance,
+       use "phcli group sync" to synchronize them first.
+
+
 ```
 phcli client sync [flags]
 ```
@@ -783,7 +790,9 @@ Sync domains between 2 instances.
 
 Notes:
 
-  - ⚠️  Synchronisation of groups is not supported yet.
+  - ℹ️  Group membership is synchronized as well. Since group IDs are instance-specific,
+       groups are matched by name. All referenced groups must exist on target instance,
+       use "phcli group sync" to synchronize them first.
   - ℹ️  If --type is omitted, all domain types are considered.
   - ℹ️  If --kind is omitted, all domain kinds are considered.
 

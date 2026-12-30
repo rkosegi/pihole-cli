@@ -80,7 +80,7 @@ type ClientAddResponse struct {
 type ClientDetail struct {
 	Client  string  `json:"client" yaml:"client"`
 	Comment *string `json:"comment,omitempty" yaml:"comment,omitempty"`
-	Group   *[]int  `json:"group,omitempty" yaml:"group,omitempty"`
+	Groups  *[]int  `json:"groups,omitempty" yaml:"groups,omitempty"`
 	Id      int     `json:"id" yaml:"id"`
 	Name    *string `json:"name,omitempty" yaml:"name,omitempty"`
 }
@@ -88,7 +88,7 @@ type ClientDetail struct {
 // ClientDetailUpdatable Properties of client that can be updated
 type ClientDetailUpdatable struct {
 	Comment *string `json:"comment,omitempty" yaml:"comment,omitempty"`
-	Group   *[]int  `json:"group,omitempty" yaml:"group,omitempty"`
+	Groups  *[]int  `json:"groups,omitempty" yaml:"groups,omitempty"`
 }
 
 // ClientList defines model for clientList.

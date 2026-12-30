@@ -620,7 +620,7 @@ components:
       properties:
         comment:
           type: string
-        group:
+        groups:
           type: array
           items:
             type: integer
