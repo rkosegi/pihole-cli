@@ -71,7 +71,7 @@ Notes:
 					src[i].Groups = new(gm.Translate(*src[i].Groups))
 				}
 			}
-			if err = gm.Err(cd.OtherProfileName); err != nil {
+			if err = gm.Err(SyncGroupsHint(cd.OtherProfileName)); err != nil {
 				cmd.SilenceUsage = true
 				return err
 			}

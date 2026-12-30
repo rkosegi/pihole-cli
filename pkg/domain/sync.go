@@ -87,7 +87,7 @@ phcli domains sync --to-profile another-pihole --delete
 			for i := range src {
 				src[i].Groups = gm.Translate(src[i].Groups)
 			}
-			if err = gm.Err(dd.OtherProfileName); err != nil {
+			if err = gm.Err(SyncGroupsHint(dd.OtherProfileName)); err != nil {
 				cmd.SilenceUsage = true
 				return err
 			}
