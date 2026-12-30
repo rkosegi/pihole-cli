@@ -212,6 +212,28 @@ paths:
           $ref: '#/components/responses/errorResponseObject'
         '404':
           $ref: '#/components/responses/errorResponseObject'
+    put:
+      operationId: groupReplace
+      summary: Replace group in place
+      description: |
+        All properties are replaced, so comment and enabled flag must be always provided.
+        By specifying a different name, the group will be renamed.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/groupDetailUpdatable'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/groupAddResponse'
+        '400':
+          $ref: '#/components/responses/errorResponseObject'
+        '401':
+          $ref: '#/components/responses/errorResponseObject'
     get:
       operationId: groupGetByName
       summary: Get a group by name
@@ -520,6 +542,21 @@ components:
       properties:
         name:
           type: string
+        comment:
+          type: string
+        enabled:
+          type: boolean
+      required:
+        - name
+    groupDetailUpdatable:
+      description: Properties of group that can be updated
+      properties:
+        name:
+          type: string
+        comment:
+          type: string
+        enabled:
+          type: boolean
       required:
         - name
     processedResult:

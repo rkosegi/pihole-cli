@@ -29,6 +29,7 @@
     - [phcli group add](#cmd-phcli-group-add)
     - [phcli group delete](#cmd-phcli-group-delete)
     - [phcli group list](#cmd-phcli-group-list)
+    - [phcli group sync](#cmd-phcli-group-sync)
   - [phcli info](#cmd-phcli-info)
     - [phcli info version](#cmd-phcli-info-version)
   - [phcli maintenance](#cmd-phcli-maintenance)
@@ -851,6 +852,7 @@ Group management
 * [phcli group add](#cmd-phcli-group-add)	 - Add new group
 * [phcli group delete](#cmd-phcli-group-delete)	 - Delete group
 * [phcli group list](#cmd-phcli-group-list)	 - List all groups
+* [phcli group sync](#cmd-phcli-group-sync)	 - Sync groups
 
 
 ---
@@ -941,6 +943,62 @@ phcli group list [flags]
       --config string       Path to the configuration file
   -h, --help[=true|false]   help for list
       --profile string      Name of connection profile to use
+```
+
+### SEE ALSO
+
+* [phcli group](#cmd-phcli-group)	 - Group management
+
+
+---
+
+<a id="cmd-phcli-group-sync"></a>
+
+## phcli group sync
+
+Sync groups
+
+### Synopsis
+
+Sync groups between 2 instances.
+
+Groups are matched by name. Group is considered changed when its comment or enabled flag differs.
+
+Notes:
+
+  - ℹ️  Group IDs are assigned by each instance independently, so they may differ between instances.
+  - ℹ️  Built-in "Default" group (ID 0) is never deleted.
+  - ⚠️  Deleting group on target instance also removes it from all clients, domains and lists there.
+
+
+```
+phcli group sync [flags]
+```
+
+### Examples
+
+```
+
+# Copy all groups from actual profile into profile with name "another-pihole"
+phcli groups sync --to-profile another-pihole
+
+# Same as above, but also delete groups that are not present in actual profile
+phcli groups sync --to-profile another-pihole --delete
+
+# Only show what would be done
+phcli groups sync --to-profile another-pihole --delete --dry-run
+
+```
+
+### Options
+
+```
+      --config string          Path to the configuration file
+      --delete[=true|false]    Delete groups not present in source instance
+      --dry-run[=true|false]   Don't actually do anything, only print what would happen
+  -h, --help[=true|false]      help for sync
+      --profile string         Name of connection profile to use
+      --to-profile string      Other connection profile to sync groups into. REQUIRED
 ```
 
 ### SEE ALSO

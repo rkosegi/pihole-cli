@@ -57,7 +57,7 @@ See generated CLI documentation [here](https://rkosegi.github.io/pihole-cli/docs
    - ✅ `list` list all groups
    - ✅ `add` - add new group
    - ✅ `delete` - delete group
-   - ⛔ `sync` - synchronize groups between instances
+   - ✅ `sync` - synchronize groups between instances
 
 
  - `info` Information about instance
