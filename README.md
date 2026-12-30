@@ -73,7 +73,7 @@ See generated CLI documentation [here](https://rkosegi.github.io/pihole-cli/docs
 
  - `maintenance` - Maintenance operations
    - ✅ `export` export object from instance to file
-   - ⛔ `import` import objects from file into instance
+   - ✅ `import` import objects from file into instance
    - ⛔ `clear` clear (delete) object from instance
 
 
@@ -141,7 +141,7 @@ To remove i.e. profile `instance-1`, use `phcli config delete-profile instance-1
 
 ### Maintenance
 
-🚧 not yet fully implemented. Currently only export works.
+🚧 not yet fully implemented. Currently export and import works.
 
 #### Take backup (export)
 
@@ -150,7 +150,12 @@ You can use `phcli maintenance export ...` to take backup of instance into YAML 
 
 #### Restore (import)
 
-To restore objects from file, use `phcli maintenance import`
+To restore objects from file, use `phcli maintenance import ...`.
+
+Objects that don't exist on instance are created, existing objects are left intact.
+Use `--replace` to replace existing objects with content of the file.
+Groups are imported first, references to them from clients and domains are resolved by group name,
+so file can be imported into different instance than it was exported from.
 
 #### Reset (clear)
 

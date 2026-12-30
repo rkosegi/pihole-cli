@@ -42,5 +42,6 @@ func NewCommand() *cobra.Command {
 		Short: "Manage operations",
 	}
 	cmd.AddCommand(newExportCmd())
+	cmd.AddCommand(newImportCmd())
 	return cmd
 }

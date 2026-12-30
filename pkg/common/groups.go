@@ -18,6 +18,7 @@ package common
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"slices"
@@ -26,6 +27,9 @@ import (
 	"github.com/rkosegi/pihole-cli/pkg/api"
 	"github.com/samber/lo"
 )
+
+// DefaultGroupId is ID of built-in group that exists on every instance and can't be deleted.
+const DefaultGroupId = 0
 
 // GroupMapper translates group IDs of source instance into group IDs of target instance.
 // Group IDs are assigned by each instance independently, so groups are matched by name.
@@ -59,10 +63,11 @@ func NewGroupMapper(ctx context.Context, src, dst api.ClientWithResponsesInterfa
 	if err != nil {
 		return nil, fmt.Errorf("unable to list groups on target instance: %w", err)
 	}
-	return newGroupMapper(srcGroups, dstGroups), nil
+	return NewGroupMapperFromGroups(srcGroups, dstGroups), nil
 }
 
-func newGroupMapper(srcGroups, dstGroups []api.GroupDetail) *GroupMapper {
+// NewGroupMapperFromGroups builds mapping between already known source and target groups.
+func NewGroupMapperFromGroups(srcGroups, dstGroups []api.GroupDetail) *GroupMapper {
 	m := &GroupMapper{
 		srcNames: make(map[int]string, len(srcGroups)),
 		dstIds:   make(map[string]int, len(dstGroups)),
@@ -76,6 +81,15 @@ func newGroupMapper(srcGroups, dstGroups []api.GroupDetail) *GroupMapper {
 	for _, g := range dstGroups {
 		if g.Id != nil && g.Name != nil {
 			m.dstIds[*g.Name] = *g.Id
+		}
+	}
+	// built-in default group has the same ID on every instance,
+	// so it can be mapped even when source groups are not known (i.e. export without groups)
+	if _, ok := m.srcNames[DefaultGroupId]; !ok {
+		for name, id := range m.dstIds {
+			if id == DefaultGroupId {
+				m.srcNames[DefaultGroupId] = name
+			}
 		}
 	}
 	return m
@@ -102,14 +116,23 @@ func (m *GroupMapper) Translate(ids []int) []int {
 }
 
 // Err returns error describing all groups that could not be mapped by Translate so far, or nil.
-func (m *GroupMapper) Err(otherProfile string) error {
+// Optional hint is appended to error message to tell user how to resolve the problem.
+func (m *GroupMapper) Err(hint string) error {
 	if len(m.missing) == 0 {
 		return nil
 	}
 	names := lo.Keys(m.missing)
 	slices.Sort(names)
-	return fmt.Errorf("following groups don't exist on target instance: %s\n"+
-		"run 'phcli group sync --to-profile %s' first", strings.Join(names, ", "), otherProfile)
+	msg := "following groups don't exist on target instance: " + strings.Join(names, ", ")
+	if hint != "" {
+		msg += "\n" + hint
+	}
+	return errors.New(msg)
+}
+
+// SyncGroupsHint is hint for GroupMapper.Err, used when syncing objects between instances.
+func SyncGroupsHint(otherProfile string) string {
+	return fmt.Sprintf("run 'phcli group sync --to-profile %s' first", otherProfile)
 }
 
 // NormalizeGroupIds returns sorted copy of group IDs without duplicates, so that they can be compared.

@@ -27,11 +27,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// defaultGroupId is ID of built-in group that exists on every instance and can't be deleted.
-const defaultGroupId = 0
-
 func isDefaultGroup(g api.GroupDetail) bool {
-	return g.Id != nil && *g.Id == defaultGroupId
+	return g.Id != nil && *g.Id == DefaultGroupId
 }
 
 func groupName(g api.GroupDetail) string {

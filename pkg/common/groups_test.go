@@ -29,7 +29,7 @@ func grp(id int, name string) api.GroupDetail {
 }
 
 func TestGroupMapperTranslate(t *testing.T) {
-	m := newGroupMapper(
+	m := NewGroupMapperFromGroups(
 		[]api.GroupDetail{grp(0, "Default"), grp(1, "kids"), grp(2, "iot"), grp(3, "guests")},
 		[]api.GroupDetail{grp(0, "Default"), grp(5, "iot"), grp(7, "kids")},
 	)
@@ -47,7 +47,7 @@ func TestGroupMapperTranslate(t *testing.T) {
 	if got := m.Translate([]int{3, 9, 1}); !slices.Equal(got, []int{7}) {
 		t.Fatalf("unexpected translation: %v", got)
 	}
-	err := m.Err("other")
+	err := m.Err(SyncGroupsHint("other"))
 	if err == nil {
 		t.Fatal("expected error for missing groups")
 	}
@@ -55,5 +55,19 @@ func TestGroupMapperTranslate(t *testing.T) {
 		if !strings.Contains(err.Error(), s) {
 			t.Errorf("error %q does not mention %q", err, s)
 		}
+	}
+}
+
+func TestGroupMapperDefaultGroupWithoutSourceGroups(t *testing.T) {
+	m := NewGroupMapperFromGroups(nil, []api.GroupDetail{grp(0, "Default"), grp(4, "iot")})
+	if got := m.Translate([]int{0}); !slices.Equal(got, []int{0}) {
+		t.Fatalf("unexpected translation: %v", got)
+	}
+	if err := m.Err("other"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	m.Translate([]int{4})
+	if m.Err("other") == nil {
+		t.Fatal("expected error for unknown source group")
 	}
 }

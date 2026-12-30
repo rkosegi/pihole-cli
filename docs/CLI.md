@@ -34,6 +34,7 @@
     - [phcli info version](#cmd-phcli-info-version)
   - [phcli maintenance](#cmd-phcli-maintenance)
     - [phcli maintenance export](#cmd-phcli-maintenance-export)
+    - [phcli maintenance import](#cmd-phcli-maintenance-import)
   - [phcli raw](#cmd-phcli-raw)
   - [phcli version](#cmd-phcli-version)
 
@@ -1076,6 +1077,7 @@ Manage operations
 
 * [phcli](#cmd-phcli)	 - Manage Pi-hole instance from command line
 * [phcli maintenance export](#cmd-phcli-maintenance-export)	 - Export objects
+* [phcli maintenance import](#cmd-phcli-maintenance-import)	 - Import objects
 
 
 ---
@@ -1129,6 +1131,76 @@ phcli maintenance export --groups
       --groups[=true|false]    Include groups in export
   -h, --help[=true|false]      help for export
       --profile string         Name of connection profile to use
+```
+
+### SEE ALSO
+
+* [phcli maintenance](#cmd-phcli-maintenance)	 - Manage operations
+
+
+---
+
+<a id="cmd-phcli-maintenance-import"></a>
+
+## phcli maintenance import
+
+Import objects
+
+### Synopsis
+
+Import objects from local file (created by "export" command) into running instance.
+
+By default, all object types present in file are imported. User can limit import to
+specific object types using --clients, --domains and --groups flags.
+
+Objects that don't exist on instance are created. Existing objects are left intact,
+unless --replace flag is used, in which case they are replaced with content of the file.
+
+Notes:
+
+  - ℹ️  Groups are imported first, since clients and domains refer to them.
+  - ℹ️  Group IDs are instance-specific, so references from clients and domains are resolved
+       by group name. Groups listed in file are used for this, even when they are not imported.
+  - ℹ️  Clients and domains are identified by their name, domains also by their type and kind.
+  - ⚠️  If clients or domains refer to group that does not exist on instance,
+       nothing but groups is imported.
+
+
+```
+phcli maintenance import [flags]
+```
+
+### Examples
+
+```
+
+# Import all objects from export.yaml, keep existing objects intact
+phcli maintenance import
+
+# Import all objects from backup.yaml, replace existing objects
+phcli maintenance import --file backup.yaml --replace
+
+# Show what would be imported, without doing any change
+phcli maintenance import --file backup.yaml --replace --dry-run
+
+# Import only domains
+phcli maintenance import --domains
+
+```
+
+### Options
+
+```
+      --all[=true|false]       Import all object types (default when no type is selected)
+      --clients[=true|false]   Import clients
+      --config string          Path to the configuration file
+      --domains[=true|false]   Import domains
+      --dry-run[=true|false]   Don't actually do anything, only print what would happen
+      --file string            Path to the file to import objects from (default "export.yaml")
+      --groups[=true|false]    Import groups
+  -h, --help[=true|false]      help for import
+      --profile string         Name of connection profile to use
+      --replace[=true|false]   Replace objects that already exist on instance
 ```
 
 ### SEE ALSO
