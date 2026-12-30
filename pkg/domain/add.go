@@ -75,7 +75,6 @@ func newAddCommand() *cobra.Command {
 			default:
 				return errors.New(req.Status())
 			}
-			return nil
 		},
 	}
 	cmd.Flags().IntSliceVar(&cd.GroupsIds, "group-id", cd.GroupsIds, "Group ID to assign new domain to")
