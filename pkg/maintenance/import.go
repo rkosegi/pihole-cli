@@ -17,7 +17,6 @@ limitations under the License.
 package maintenance
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -37,19 +36,9 @@ const missingGroupsHint = "include groups in import file (phcli maintenance expo
 // Such IDs are only used to resolve references, they are never sent to instance.
 const plannedGroupId = -1
 
-// apiResult is common view on responses of create/replace operations.
-type apiResult interface {
-	StatusCode() int
-	Status() string
-}
-
 type importer struct {
-	ctx     context.Context
-	api     api.ClientWithResponsesInterface
-	out     io.Writer
-	dry     bool
+	opRunner
 	replace bool
-	failed  int
 }
 
 type importStats struct {
@@ -58,42 +47,6 @@ type importStats struct {
 
 func (s importStats) String() string {
 	return fmt.Sprintf("created=%d, replaced=%d, skipped=%d", s.created, s.replaced, s.skipped)
-}
-
-// processedErrors returns description of per-item errors that instance reported in otherwise successful response.
-func processedErrors(p *api.ProcessedResult) string {
-	if p == nil || IsSlicePtrEmpty(p.Errors) {
-		return ""
-	}
-	return fmt.Sprintf("%v", lo.Map(*p.Errors, func(e api.ErrorItemInfo, _ int) string {
-		return SafeStrPtrDerefOr(e.Item, "?") + ": " + SafeStrPtrDerefOr(e.Error, "?")
-	}))
-}
-
-// do performs single create/replace operation (unless in dry-run mode) and reports its outcome.
-func (im *importer) do(action, kind, name string, expected int, fn func() (apiResult, *api.ProcessedResult, error)) error {
-	_, _ = fmt.Fprintf(im.out, "%s %s %s ...", action, kind, name)
-	if im.dry {
-		_, _ = fmt.Fprintln(im.out, "✅")
-		return nil
-	}
-	res, processed, err := fn()
-	if err != nil {
-		_, _ = fmt.Fprintln(im.out, "❌")
-		return err
-	}
-	if res.StatusCode() != expected {
-		im.failed++
-		_, _ = fmt.Fprintln(im.out, "❌ "+res.Status())
-		return nil
-	}
-	if pe := processedErrors(processed); pe != "" {
-		im.failed++
-		_, _ = fmt.Fprintln(im.out, "❌ "+pe)
-		return nil
-	}
-	_, _ = fmt.Fprintln(im.out, "✅")
-	return nil
 }
 
 func (im *importer) listGroups() ([]api.GroupDetail, error) {
@@ -130,7 +83,7 @@ func (im *importer) importGroups(groups []api.GroupDetail) ([]api.GroupDetail, e
 				continue
 			}
 			stats.replaced++
-			if err = im.do("Replacing", "group", name, http.StatusOK, func() (apiResult, *api.ProcessedResult, error) {
+			if err = im.do("Replacing", "group", name, []int{http.StatusOK}, func() (apiResult, *api.ProcessedResult, error) {
 				r, err := im.api.GroupReplaceWithResponse(im.ctx, name, api.GroupDetailUpdatable{
 					Name: name, Comment: g.Comment, Enabled: &enabled,
 				})
@@ -144,7 +97,7 @@ func (im *importer) importGroups(groups []api.GroupDetail) ([]api.GroupDetail, e
 			continue
 		}
 		stats.created++
-		if err = im.do("Creating", "group", name, http.StatusCreated, func() (apiResult, *api.ProcessedResult, error) {
+		if err = im.do("Creating", "group", name, []int{http.StatusCreated}, func() (apiResult, *api.ProcessedResult, error) {
 			r, err := im.api.GroupAddWithResponse(im.ctx, api.GroupAddRequest{
 				Name: name, Comment: g.Comment, Enabled: &enabled,
 			})
@@ -187,7 +140,7 @@ func (im *importer) importClients(clients []api.ClientDetail) error {
 				continue
 			}
 			stats.replaced++
-			if err = im.do("Replacing", "client", c.Client, http.StatusOK, func() (apiResult, *api.ProcessedResult, error) {
+			if err = im.do("Replacing", "client", c.Client, []int{http.StatusOK}, func() (apiResult, *api.ProcessedResult, error) {
 				r, err := im.api.ClientReplaceWithResponse(im.ctx, c.Client, api.ClientDetailUpdatable{
 					Comment: c.Comment, Groups: c.Groups,
 				})
@@ -198,7 +151,7 @@ func (im *importer) importClients(clients []api.ClientDetail) error {
 			continue
 		}
 		stats.created++
-		if err = im.do("Creating", "client", c.Client, http.StatusCreated, func() (apiResult, *api.ProcessedResult, error) {
+		if err = im.do("Creating", "client", c.Client, []int{http.StatusCreated}, func() (apiResult, *api.ProcessedResult, error) {
 			r, err := im.api.ClientAddWithResponse(im.ctx, api.ClientAddRequest{
 				Client: c.Client, Comment: c.Comment, Groups: c.Groups,
 			})
@@ -240,7 +193,7 @@ func (im *importer) importDomains(domains []api.DomainDetail) error {
 				continue
 			}
 			stats.replaced++
-			if err = im.do("Replacing", "domain", key, http.StatusOK, func() (apiResult, *api.ProcessedResult, error) {
+			if err = im.do("Replacing", "domain", key, []int{http.StatusOK}, func() (apiResult, *api.ProcessedResult, error) {
 				r, err := im.api.DomainReplaceWithResponse(im.ctx, api.Type(d.Type), api.Kind(d.Kind), d.Domain,
 					api.DomainReplaceRequestBody{
 						Comment: d.Comment,
@@ -259,7 +212,7 @@ func (im *importer) importDomains(domains []api.DomainDetail) error {
 			continue
 		}
 		stats.created++
-		if err = im.do("Creating", "domain", key, http.StatusCreated, func() (apiResult, *api.ProcessedResult, error) {
+		if err = im.do("Creating", "domain", key, []int{http.StatusCreated}, func() (apiResult, *api.ProcessedResult, error) {
 			r, err := im.api.DomainCreateWithResponse(im.ctx, api.Type(d.Type), api.Kind(d.Kind), d)
 			if err != nil || r.JSON201 == nil {
 				return r, nil, err
@@ -306,10 +259,7 @@ func (im *importer) run(o *backupContainer, fileGroups []api.GroupDetail) error 
 			return err
 		}
 	}
-	if im.failed > 0 {
-		return fmt.Errorf("%d operation(s) failed", im.failed)
-	}
-	return nil
+	return im.err()
 }
 
 func loadBackup(file string) (*backupContainer, error) {
@@ -390,7 +340,7 @@ phcli maintenance import --domains
 			_, _ = fmt.Fprintf(out, "Importing from file %s: clients=%d, domains=%d, groups=%d, replace=%v\n",
 				cd.Name, len(o.Clients), len(o.Domains), len(o.Groups), replace)
 
-			im := &importer{ctx: cmd.Context(), api: cd.Api, out: out, dry: cd.Dry, replace: replace}
+			im := &importer{opRunner: opRunner{ctx: cmd.Context(), api: cd.Api, out: out, dry: cd.Dry}, replace: replace}
 			return im.run(o, fileGroups)
 		},
 	}

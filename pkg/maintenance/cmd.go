@@ -43,5 +43,6 @@ func NewCommand() *cobra.Command {
 	}
 	cmd.AddCommand(newExportCmd())
 	cmd.AddCommand(newImportCmd())
+	cmd.AddCommand(newClearCmd())
 	return cmd
 }
