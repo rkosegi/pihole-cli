@@ -19,7 +19,7 @@ go 1.27.4
 tool github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
 
 require (
-	github.com/oapi-codegen/runtime v1.10.0
+	github.com/oapi-codegen/runtime v1.10.1
 	github.com/rkosegi/go-cli-commons v0.0.0-20261212074701-b9dd210a1f4e
 	github.com/rkosegi/go-korek v1.0.0-rc1.0.20261208095450-4857e13d8fca
 	github.com/rkosegi/yaml-toolkit v1.0.70
